@@ -128,7 +128,7 @@ a{{color:#1F4E9A;text-decoration:none}} .sub{{color:#333}}
 <div class="ct">35349 대전광역시 서구 도안북로 88 목원대학교<br>042-829-7637 · <a href="mailto:smoon@mokwon.ac.kr">smoon@mokwon.ac.kr</a><br><a href="https://sangookmoon.github.io">sangookmoon.github.io</a> · ORCID 0000-0002-0290-1887</div></header>
 
 <h2>연구 분야</h2>
-<p style="margin:0">하드웨어 보안, 자원이 제한된 SoC-FPGA 위의 암호 하드웨어(경량 암호, 준동형 암호), 산업 IoT용 실시간 신호처리 하드웨어, 컴퓨터 산술</p>
+<p style="margin:0">하드웨어 보안, 자원이 제한된 SoC-FPGA 위의 암호 하드웨어(경량 암호, 준동형 암호), 산업 IoT용 실시간 신호처리 하드웨어, Computer Arithmetic</p>
 
 <h2>학력</h2>
 <table>
