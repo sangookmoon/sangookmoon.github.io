@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Part2 ROM 의 프로그램 돌리기 | 문상국</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/assets/style.css?v=202611231207">
+<style>
+.rd h2{font-size:20px;margin:36px 0 10px}
+.rd table{border-collapse:collapse;margin:10px 0;font-size:15px}.rd th,.rd td{border:1px solid var(--line,#d0d7de);padding:6px 12px;text-align:left;vertical-align:top}
+.rd code{font-family:Consolas,"D2Coding",monospace;font-size:.92em;background:rgba(127,127,127,.12);padding:1px 5px;border-radius:4px}
+.rd pre{background:rgba(127,127,127,.10);padding:12px 14px;border-radius:6px;overflow:auto;line-height:1.5}.rd pre code{background:none;padding:0}
+.rd blockquote{margin:10px 0;padding:8px 14px;background:rgba(224,168,0,.12);border-left:4px solid #e0a800}
+.rd img{max-width:100%;height:auto;border:1px solid var(--line,#e3e3e3);border-radius:6px;background:#fff}
+.rd li{margin:3px 0}
+a.dl{display:inline-block;margin:6px 10px 6px 0;padding:9px 18px;border-radius:8px;background:var(--acc,#A62C52);color:#fff;font-weight:700;text-decoration:none}
+a.dl:hover{opacity:.9}
+.tbl-wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><a class="univ" href="https://www.mokwon.ac.kr/kr/" title="목원대학교 홈페이지"><img class="lg-l" src="/assets/logo.svg" alt="목원대학교" width="130" height="33"><img class="lg-d" src="/assets/logo-dark.svg" alt="" width="130" height="33"></a><a class="nm" href="https://www.mokwon.ac.kr/electronics/" title="목원대학교 전기전자공학과 홈페이지">전기전자공학과</a></div>
+  <nav class="menu"><a href="/">소개</a><a href="/publications.html">논문</a><a class="on" href="/teaching/">수업</a><a class="lang" href="/en/teaching/fpga/" hreflang="en" lang="en">English</a></nav>
+</div></header>
+<main><div class="wrap">
+  <p class="crumb"><a href="/teaching/">수업·시뮬레이터</a> › <a href="/teaching/fpga/">FPGA 설계</a> › <a href="./">2026-2 Lab 6</a> ›</p>
+  <h1>Part2 「ROM 의 프로그램 돌리기」</h1>
+  <p><a class="dl" href="part2.zip" download>실습 파일 받기 (zip)</a> <code>.v</code> 파일 6개. 프로세서 <code>proc.v</code> 는 Part1 에서 빈칸을 채운 것을 그대로 쓴다</p>
+  <div class="rd">
+<p>Part1 에서는 명령어를 스위치로 한 개씩 넣었다. Part2 에서는 명령어가 든 <strong>ROM</strong> 을 붙여, 프로세서가 PC 가 가리키는 칸을 스스로 읽어 프로그램을 끝까지 실행한다.
+프로그램은 나눗셈 <strong>13 ÷ 4</strong> 이고, 끝나면 <strong>몫은 R2 = 3, 나머지는 R0 = 1</strong> 이 남는다.
+자동 모드(초당 4단계)와, 버튼으로 한 단계씩 따라가는 모드 두 가지로 돌린다.</p>
+
+<h2>파일</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>파일</th><th>하는 일</th><th>고칠 곳</th></tr></thead>
+<tbody>
+<tr><td><code>part2.v</code></td><td>top : ROM · 프로세서 · 박자(tick, step) · HEX 를 잇는다. SW[8] 로 자동 · 한 단계를 고른다</td><td>없음</td></tr>
+<tr><td><code>rom.v</code></td><td>나눗셈 프로그램 (0 ~ 9번지)</td><td>없음 (해 보기에서 바꿔 본다)</td></tr>
+<tr><td><code>tb_proc.v</code></td><td>ModelSim 테스트벤치 : ROM + 프로세서를 1.2 µs 돌리고 몫 · 나머지를 찍는다</td><td>없음</td></tr>
+<tr><td><code>big_counter.v</code></td><td>Lab 4 의 카운터 : 0.25초마다 한 클럭 1 이 되는 tick (MAX 가 parameter 인 판)</td><td>없음</td></tr>
+<tr><td><code>hex_dec.v</code></td><td>4비트 → 7-세그먼트 숫자</td><td>없음</td></tr>
+<tr><td><code>rom_gcd.v</code></td><td>Part3 (심화) 최대공약수 프로그램. <strong>rom.v 대신</strong> 쓴다</td><td>없음</td></tr>
+<tr><td><code>proc.v</code></td><td>Part1 에서 빈칸을 채운 프로세서 (zip 에는 없다)</td><td>없음</td></tr>
+</tbody></table></div>
+
+<h2>먼저 그림으로 : 보드 연결</h2>
+<p><img alt="Part2 보드와 FPGA 연결" src="part2_board.png?v=20261201" /></p>
+<ul>
+<li><strong>명령어 = ROM</strong> : PC 가 ROM 주소로 가고, ROM 이 그 칸의 명령을 DIN 으로 내놓는다. T0 에지에 IR ← ROM[PC], PC + 1</li>
+<li><strong>클럭 = CLOCK_50</strong> (50 MHz). 프로세서는 <code>En</code> 이 1 인 클럭에서만 한 단계 간다</li>
+<li><strong>자동</strong> (SW[8] = 1) : <code>En</code> = tick. 0.25초마다 한 단계 → 초당 4단계 (Lab 4 big_counter)</li>
+<li><strong>한 단계</strong> (SW[8] = 0) : <code>En</code> = step. KEY[1] 을 <strong>누른 순간</strong> 한 클럭만 1 (Lab 5 의 버튼 에지 <code>key_s</code> · <code>key_d</code>)</li>
+</ul>
+<blockquote><p><strong>Part1 과 달라진 점</strong> : Part1 은 KEY[1] 이 바로 프로세서의 클럭이었다 (뗄 때 한 단계). 자동으로 돌리려면 일정한 박자가 필요해 Part2 는 클럭을 CLOCK_50 으로 바꾸고, 버튼(step)과 tick 은 <code>En</code> 으로 준다. <code>proc.v</code> 는 그대로다.</p></blockquote>
+<p>보드에 올리기 전에 <a href="/teaching/fpga/sim/lab6-processor.html">간단한 프로세서 시뮬레이터</a> 에서 같은 ROM 프로그램을 클럭 한 번씩 따라가 볼 수 있다.</p>
+
+<h2>ROM 의 프로그램 : 13 ÷ 4</h2>
+<p>빼기를 몇 번 할 수 있는지 세면 몫이다. 음수가 되면 한 번 더 뺀 것이므로 다시 더해 나머지를 만든다.</p>
+<div class="tbl-wrap"><table>
+<thead><tr><th>주소</th><th>라벨</th><th>명령</th><th>16진</th><th>하는 일</th></tr></thead>
+<tbody>
+<tr><td>0</td><td></td><td><code>mv  r0, #7</code></td><td>0x27</td><td>R0 = 7</td></tr>
+<tr><td>1</td><td></td><td><code>add r0, #6</code></td><td>0x66</td><td>R0 = 13 (나눌 수)</td></tr>
+<tr><td>2</td><td></td><td><code>mv  r1, #4</code></td><td>0x2C</td><td>R1 = 4 (나누는 수)</td></tr>
+<tr><td>3</td><td></td><td><code>mv  r2, #0</code></td><td>0x30</td><td>R2 = 0 (몫)</td></tr>
+<tr><td>4</td><td>LOOP</td><td><code>sub r0, r1</code></td><td>0x81</td><td>R0 − 4</td></tr>
+<tr><td>5</td><td></td><td><code>bmi RESTORE</code></td><td>0xF8</td><td>음수면 8번지로</td></tr>
+<tr><td>6</td><td></td><td><code>add r2, #1</code></td><td>0x71</td><td>몫 + 1</td></tr>
+<tr><td>7</td><td></td><td><code>b   LOOP</code></td><td>0xC4</td><td>4번지로</td></tr>
+<tr><td>8</td><td>RESTORE</td><td><code>add r0, r1</code></td><td>0x41</td><td>되돌리기 : 나머지</td></tr>
+<tr><td>9</td><td>END</td><td><code>b   END</code></td><td>0xC9</td><td>제자리에서 멈춤</td></tr>
+</tbody></table></div>
+<p>13 → 9 → 5 → 1 → −3 (0xFD, 음수) 에서 RESTORE 로 가서 1 로 되돌린다. 몫은 세 번 더한 3.</p>
+
+<h2>하는 순서 (ModelSim 으로 먼저 확인하고 Quartus 로)</h2>
+<ol>
+<li>실습 파일 <code>part2.zip</code> 을 받아 아무 곳(예 다운로드 폴더)에 압축을 푼다. 폴더로 옮길 필요는 없다 : ModelSim 이 프로젝트 폴더 <code>C:\FPGA\lab6\part2</code> 로 복사한다 (아래 2번). 팀즈 학습 자료 › labs › lab6 › part2 의 파일을 받아도 된다</li>
+<li>ModelSim 에서 몫 · 나머지를 확인한다 (아래)</li>
+<li>Quartus 로 컴파일해 보드에 올린다 (아래)</li>
+<li>보드에서 자동으로 결과를 보고, 한 단계 모드로 반복 한 바퀴를 따라간다 (아래)</li>
+</ol>
+
+<h2>ModelSim 으로 확인</h2>
+<blockquote>
+<p>한글 주석이 「ë§ì」 처럼 깨져 보이면 Transcript 창에 <code>set PrefSource(encoding) utf-8</code> 을 입력하고 파일을 닫았다가 다시 연다. (코드는 그대로라 컴파일에는 영향이 없다)</p>
+<p>글씨가 작으면 Tools &gt; Edit Preferences → 창 아래 <strong>Fonts</strong> 목록의 <strong>textFont</strong> → Choose... → 크기를 키운다 (예 Consolas 14) → Apply → OK. 소스 창과 Transcript 글씨가 커진다. (fixedFont 를 바꾸면 소스 창은 그대로다. 파형 글씨는 waveFont)</p>
+</blockquote>
+<ol>
+<li>File &gt; New &gt; Project : Project Name <code>part2</code>, Project Location <code>C:/FPGA/lab6/part2</code>, Default Library Name <code>work</code></li>
+<li>Add Existing File : 두 번에 나눠 넣는다. 두 번 모두 창 아래 <strong>Copy to project directory</strong> 를 선택한다<ul>
+<li>압축 푼 곳의 <code>part2.v rom.v tb_proc.v big_counter.v hex_dec.v</code> 다섯 개 (<code>rom_gcd.v</code> 는 넣지 않는다 : <code>module rom</code> 이 둘이 되어 오류)</li>
+<li><code>C:\FPGA\lab6\part1</code> 의 <code>proc.v</code> : <strong>Part1 에서 빈칸을 채운 파일</strong></li>
+</ul></li>
+<li>Compile &gt; Compile All (모두 초록 체크인지 본다)</li>
+<li>Simulate &gt; Start Simulation → <code>work</code> 안의 <code>tb_proc</code> → OK</li>
+<li>파형에 넣을 신호 : Transcript 에 아래를 붙여 넣는다 (<code>N</code> 은 프로세서 안쪽 신호라 <code>dut</code> 를 거친다)</li>
+<li>Transcript 창에 <code>run -all</code> → Wave 창을 클릭하고 <code>F</code> 키 (Zoom Full)</li>
+</ol>
+<pre><code>add wave /tb_proc/Tstep /tb_proc/PC
+add wave -radix hex /tb_proc/R0 /tb_proc/R2
+add wave /tb_proc/dut/N
+</code></pre>
+<p>Transcript 에 이 줄이 나오면 맞다.</p>
+<pre><code># q = r2 = 3, r = r0 = 1
+</code></pre>
+<ul>
+<li><code>R0</code> 가 0x0D → 0x09 → 0x05 → 0x01 → 0xFD → 0x01 로 바뀐다 (0xFD = −3, 한 번 더 뺀 것)</li>
+<li><code>R2</code> 는 0x01, 0x02, 0x03 에서 멈춘다</li>
+<li>G 가 0xFD 가 되는 990 ns 부터 <code>N</code> = 1 → 다음 <code>bmi</code> 가 RESTORE 로 간다</li>
+</ul>
+<blockquote><p><strong>몫 · 나머지가 다르게 나오면</strong> <code>proc.v</code> 를 의심한다. Part1 의 빈칸을 채우지 않은 파일을 넣었거나 (압축 푼 곳의 파일), <code>take</code> 빈칸이 틀린 경우가 많다. Part1 테스트벤치에는 분기 명령이 없어서 <code>take</code> 는 여기서 처음 확인된다.</p></blockquote>
+
+<h2>Quartus 로 보드에 올리기</h2>
+<ol>
+<li>File &gt; New Project Wizard : 폴더 <code>C:\FPGA\lab6\part2</code> (ModelSim 프로젝트 폴더 : 파일이 복사된 곳), 프로젝트 이름 · top = <code>part2</code></li>
+<li>파일 다섯 개 추가 (Add Files 쪽) : <code>part2.v proc.v rom.v big_counter.v hex_dec.v</code> (<code>tb_proc.v</code> · <code>rom_gcd.v</code> 는 넣지 않는다)<ul><li><strong>이 폴더(<code>C:\FPGA\lab6\part2</code>)의 파일</strong>을 고른다 (Quartus 는 파일을 복사하지 않고 고른 파일을 그대로 쓴다)</li></ul></li>
+<li>칩 이름 넣기 (Family, Device 쪽) : <code>5CSEMA5F31C6</code> → Finish</li>
+<li>Assignments &gt; Import Assignments → <code>C:\FPGA\DE1_SoC.qsf</code> (CLOCK_50, SW, KEY, LEDR, HEX 가 핀 번호를 받는다)</li>
+<li>컴파일 (Processing &gt; Start Compilation) → 래치 경고 <code>(10240) … inferring latch(es)</code> 가 없는지 본다 → Programmer 로 보드에 올리기</li>
+</ol>
+
+<h2>스위치 · 버튼 · 불</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>보드</th><th>코드 신호</th><th>뜻</th></tr></thead>
+<tbody>
+<tr><td>CLOCK_50</td><td>Clock</td><td>50 MHz 클럭</td></tr>
+<tr><td>SW[9]</td><td>Run</td><td>1 이면 실행 (두 모드 모두 1). 0 이면 T0 에서 멈춤 (일시 정지)</td></tr>
+<tr><td>SW[8]</td><td>en 고르기</td><td>0 = 한 단계 (KEY[1]), 1 = 자동 (초당 4단계)</td></tr>
+<tr><td>KEY[1]</td><td>step</td><td>한 단계 모드에서 누를 때마다 한 단계 (<strong>누르는 순간</strong>)</td></tr>
+<tr><td>KEY[0]</td><td>reset_n</td><td><strong>리셋</strong> (레지스터 · PC 모두 0, T0)</td></tr>
+<tr><td>HEX5~4</td><td>R0</td><td>나머지</td></tr>
+<tr><td>HEX3~2</td><td>R1</td><td>나누는 수</td></tr>
+<tr><td>HEX1~0</td><td>R2</td><td>몫</td></tr>
+<tr><td>LEDR[7:4]</td><td>PC</td><td>다음에 가져올 명령 주소</td></tr>
+<tr><td>LEDR[1:0]</td><td>Tstep</td><td>현재 단계 (00 = T0, 01 = T1, 10 = T2, 11 = T3)</td></tr>
+<tr><td>LEDR[9]</td><td>Done</td><td>현재 단계가 명령의 마지막 단계</td></tr>
+</tbody></table></div>
+
+<h2>보드에서 ⓵ : 자동으로 결과 보기</h2>
+<ol>
+<li>SW[9] = 1, SW[8] = 1</li>
+<li>KEY[0] 으로 리셋</li>
+<li>56단계, 약 14초 뒤 <strong>HEX5~4 = 01 (나머지), HEX1~0 = 03 (몫)</strong></li>
+<li>끝나면 END 의 <code>b END</code> 를 되풀이한다 (LEDR[9] Done 이 깜빡인다)</li>
+</ol>
+<ul><li>중간에 SW[9] 를 0 으로 내리면 하던 명령을 끝까지 마치고 T0 에서 멈춘다. 이때 HEX 값을 읽고, 다시 1 로 올리면 이어서 실행한다</li></ul>
+
+<h2>보드에서 ⓶ : 한 단계로 반복 한 바퀴 따라가기</h2>
+<p>SW[9] = 1, SW[8] = 0 으로 리셋한 뒤 KEY[1] 을 누르며 HEX 와 LEDR 의 PC 를 아래 표와 비교한다 (0 ~ 3번지 준비가 끝난 뒤 첫 반복).</p>
+<div class="tbl-wrap"><table>
+<thead><tr><th>명령</th><th>누름</th><th>끝난 뒤</th><th>LEDR PC</th></tr></thead>
+<tbody>
+<tr><td><code>sub r0, r1</code></td><td>4</td><td>R0 = 0x09</td><td>5</td></tr>
+<tr><td><code>bmi RESTORE</code></td><td>2</td><td>N = 0 → 분기 안 함</td><td>6</td></tr>
+<tr><td><code>add r2, #1</code></td><td>4</td><td>R2 = 0x01</td><td>7</td></tr>
+<tr><td><code>b   LOOP</code></td><td>2</td><td>PC ← 4</td><td>4</td></tr>
+</tbody></table></div>
+<p>한 바퀴 = 12번 누름. 분기 명령은 T1 에서 끝나므로 2번, add · sub 는 4번이다.</p>
+<p><strong>해 보기</strong></p>
+<ul>
+<li>⑴ <code>rom.v</code> 의 0 ~ 2번지 명령을 바꿔 다른 두 수로 나눠 본다 (#D 는 0 ~ 7 이므로 큰 수는 <code>add</code> 로 키운다)</li>
+<li>⑵ 나누는 수가 0 이면 어떻게 될까?</li>
+</ul>
+
+<h2>Part3 (심화) : 같은 프로세서로 최대공약수</h2>
+<p>큰 쪽에서 작은 쪽을 빼는 일을 되풀이해, 두 수가 같아지면 그 수가 최대공약수다. 새 분기 명령 <code>beq</code> (Z = 1, 같다) 와 <code>bne</code> (Z = 0) 를 쓴다.</p>
+<ol>
+<li>ModelSim · Quartus 프로젝트에서 <code>rom.v</code> 를 빼고 <code>rom_gcd.v</code> 를 넣는다 (둘을 함께 넣으면 <code>module rom</code> 이 겹쳐 오류)</li>
+<li>gcd(12, 8) 의 결과 <strong>R0 = R1 = 4</strong>. Transcript 의 q · r 줄은 나눗셈용이라 무시하고, Wave 에 <code>/tb_proc/R1</code> 도 넣어 R0 · R1 을 본다</li>
+</ol>
+
+<h2>흔한 실수</h2>
+<ul>
+<li>Part1 에서 채우지 않은 <code>proc.v</code> (압축 푼 곳의 파일) 를 넣음 → 몫 · 나머지가 틀린다</li>
+<li><code>rom.v</code> 와 <code>rom_gcd.v</code> 를 함께 추가 → <code>module rom</code> 이 둘이라 오류. 하나만</li>
+<li><code>big_counter.v</code> 를 Lab 4 의 옛 파일 (MAX 가 localparam) 로 넣음 → <code>#(.MAX(…))</code> 가 안 된다. zip 의 parameter 판을 쓴다</li>
+<li>SW[9] = 0 그대로 → T0 에서 멈춘 채 「안 돼요」</li>
+<li>KEY[0] 을 「다음」 으로 누름 → 리셋된다. 한 단계는 KEY[1]</li>
+<li>T2 에서 AddSub 를 빼먹음 → sub 가 덧셈이 된다</li>
+</ul>
+  </div>
+</div></main>
+<footer><div class="wrap"><a class="univ" href="https://www.mokwon.ac.kr/kr/" title="목원대학교 홈페이지"><img class="lg-l" src="/assets/logo.svg" alt="목원대학교" width="130" height="33"><img class="lg-d" src="/assets/logo-dark.svg" alt="" width="130" height="33"></a><span>© 2026 문상국</span><span>마지막 수정 2026-12-01</span></div></footer>
+</body>
+</html>
