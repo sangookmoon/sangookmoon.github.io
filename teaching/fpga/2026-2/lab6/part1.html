@@ -101,7 +101,7 @@ a.dl:hover{opacity:.9}
 
 <h2>하는 순서 (ModelSim 으로 먼저 확인하고 Quartus 로)</h2>
 <ol>
-<li>실습 파일 <code>part1.zip</code> 을 받아 압축을 풀고, 파일 네 개를 <code>C:\FPGA\lab6\part1</code> 폴더에 넣는다 (팀즈 학습 자료 › labs › lab6 › part1 의 파일을 써도 된다)</li>
+<li>실습 파일 <code>part1.zip</code> 을 받아 아무 곳(예 다운로드 폴더)에 압축을 푼다. 폴더로 옮길 필요는 없다 : ModelSim 이 프로젝트 폴더 <code>C:\FPGA\lab6\part1</code> 로 복사한다 (아래 2번). 팀즈 학습 자료 › labs › lab6 › part1 의 파일을 받아도 된다</li>
 <li>ModelSim 에서 빈칸을 채우고 확인한다 (아래)</li>
 <li>Quartus 로 컴파일해 래치 경고가 없는지 보고 보드에 올린다 (아래)</li>
 <li>보드에서 명령어를 직접 만들어 넣고 한 단계씩 따라간다 (아래)</li>
@@ -113,7 +113,7 @@ a.dl:hover{opacity:.9}
 </blockquote>
 <ol>
 <li>File &gt; New &gt; Project : Project Name <code>part1</code>, Project Location <code>C:/FPGA/lab6/part1</code>, Default Library Name <code>work</code></li>
-<li>Add Existing File : <code>proc.v</code>, <code>tb_part1.v</code> 두 개 (테스트벤치는 <code>part1.v</code> 없이 <code>proc</code> 를 바로 시험한다)</li>
+<li>Add Existing File : Browse 에서 압축 푼 곳의 <code>.v</code> 파일 네 개 <code>proc.v tb_part1.v part1.v hex_dec.v</code> 를 모두 고르고, 창 아래 <strong>Copy to project directory</strong> 를 선택 → OK. 파일이 프로젝트 폴더 <code>C:/FPGA/lab6/part1</code> 로 복사된다 (<code>part1.v</code> · <code>hex_dec.v</code> 는 보드용이라 시뮬레이션에는 쓰지 않지만, Quartus 에서 쓰도록 같이 복사해 둔다)<ul><li>기본값 Reference from current location 을 그대로 두면 복사되지 않고 압축 푼 곳의 파일을 고치게 된다</li></ul></li>
 <li>빈칸 채우기 : Project 창에서 <code>proc.v</code> 를 더블클릭해 열고 빈칸 세 곳을 고친 뒤 <code>Ctrl+S</code></li>
 <li>Compile &gt; Compile All (두 파일 모두 초록 체크인지 본다)</li>
 <li>Simulate &gt; Start Simulation → <code>work</code> 안의 <code>tb_part1</code> → OK</li>
@@ -149,8 +149,8 @@ add wave -radix hex /tb_part1/DIN /tb_part1/R0 /tb_part1/R1
 
 <h2>Quartus 로 보드에 올리기</h2>
 <ol>
-<li>File &gt; New Project Wizard : 폴더 <code>C:\FPGA\lab6\part1</code> (ModelSim 과 같은 폴더), 프로젝트 이름 · top = <code>part1</code></li>
-<li>파일 세 개 추가 (Add Files 쪽) : <code>part1.v proc.v hex_dec.v</code> (<code>tb_part1.v</code> 는 넣지 않는다)</li>
+<li>File &gt; New Project Wizard : 폴더 <code>C:\FPGA\lab6\part1</code> (ModelSim 프로젝트 폴더 : 파일이 복사된 곳), 프로젝트 이름 · top = <code>part1</code></li>
+<li>파일 세 개 추가 (Add Files 쪽) : <code>part1.v proc.v hex_dec.v</code> (<code>tb_part1.v</code> 는 넣지 않는다)<ul><li><strong>이 폴더(<code>C:\FPGA\lab6\part1</code>)의 파일</strong>을 고른다. 압축 푼 곳의 파일을 고르면 빈칸이 그대로인 <code>proc.v</code> 이 들어간다 (Quartus 는 파일을 복사하지 않고 고른 파일을 그대로 쓴다)</li></ul></li>
 <li>칩 이름 넣기 (Family, Device 쪽) : <code>5CSEMA5F31C6</code> → Finish</li>
 <li>Assignments &gt; Import Assignments → <code>C:\FPGA\DE1_SoC.qsf</code> (SW, KEY, LEDR, HEX 가 핀 번호를 받는다)</li>
 <li>컴파일 (Processing &gt; Start Compilation)</li>
