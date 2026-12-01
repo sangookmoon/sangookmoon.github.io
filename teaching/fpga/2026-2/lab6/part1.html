@@ -32,14 +32,14 @@ a.dl:hover{opacity:.9}
   <p><a class="dl" href="part1.zip" download>실습 파일 받기 (zip)</a> <code>.v</code> 파일 4개, <code>proc.v</code> 에 빈칸이 있는 판</p>
   <div class="rd">
 <p>앞에서 손으로 따라간 8비트 프로세서 <code>proc.v</code> 를 직접 완성해 보드에 올린다.
-명령어는 ROM 대신 <strong>스위치 SW[7:0]</strong> 으로 한 개씩 넣고, <strong>KEY[1]</strong> 을 누를 때마다 한 단계(T0 → T1 → T2 → T3)씩 실행한다.
+명령어는 ROM 대신 <strong>스위치 SW[7:0]</strong> 으로 한 개씩 넣고, <strong>KEY[1]</strong> 을 눌렀다 뗄 때마다 한 단계(T0 → T1 → T2 → T3)씩 실행한다.
 여기서 완성한 <code>proc.v</code> 는 Part2 에서 그대로 쓴다. 바뀌는 것은 명령이 오는 곳(DIN)이 스위치에서 ROM 으로 바뀌는 것뿐이다.</p>
 
 <h2>파일</h2>
 <div class="tbl-wrap"><table>
 <thead><tr><th>파일</th><th>하는 일</th><th>고칠 곳</th></tr></thead>
 <tbody>
-<tr><td><code>part1.v</code></td><td>top : 보드의 SW · KEY · LEDR · HEX 와 프로세서를 잇는다. KEY[1] 을 「한 단계」 신호 step 으로 만든다</td><td>없음</td></tr>
+<tr><td><code>part1.v</code></td><td>top : 보드의 SW · KEY · LEDR · HEX 와 프로세서를 잇는다. KEY[1] 을 프로세서의 클럭으로 바로 쓴다</td><td>없음</td></tr>
 <tr><td><code>proc.v</code></td><td>프로세서 : 명령어 필드, 분기 조건, 제어 FSM, 데이터 경로(레지스터 · 덧셈 · 뺄셈 · 버스 MUX)</td><td><strong>빈칸 세 곳</strong> (아래)</td></tr>
 <tr><td><code>tb_part1.v</code></td><td>ModelSim 테스트벤치 : 명령 네 개를 차례로 넣는다</td><td>없음</td></tr>
 <tr><td><code>hex_dec.v</code></td><td>4비트 → 7-세그먼트 숫자</td><td>없음</td></tr>
@@ -50,8 +50,9 @@ a.dl:hover{opacity:.9}
 <p>빨간 글자가 제어 FSM 이 단계마다 켜는 신호다. <strong>Part1 에서는 오른쪽 위 ROM 자리에 스위치 SW[7:0] 이 들어간다.</strong></p>
 <p><img alt="보드와 FPGA 연결" src="part1_board.png" /></p>
 <ul>
-<li>프로세서는 CLOCK_50 하나로 돈다. <code>En</code> 이 1 인 클럭에서만 한 단계 간다</li>
-<li>KEY[1] 을 누른 순간 한 클럭만 1 이 되는 신호가 <code>step</code> 이고, 이것이 <code>En</code> 으로 들어간다 (Lab 5 의 버튼 에지 <code>key_s</code> · <code>key_d</code> 와 같은 회로)</li>
+<li><strong>클럭 = KEY[1]</strong> : 누르면 0, 떼면 1 → 뗄 때 상승 에지에 한 단계 간다 (원래 Intel 교재와 같다)</li>
+<li>KEY 는 보드에 떨림 방지 회로가 있어 클럭으로 바로 써도 에지가 한 번만 생긴다. 슬라이드 스위치 SW 는 떨림 방지가 없어 클럭으로 쓰지 않는다</li>
+<li><code>En</code> 은 Part1 에서 늘 1 이다. Part2 자동 모드에서 클럭을 CLOCK_50 으로 바꾸고 <code>En</code> 으로 박자를 준다 (<code>proc.v</code> 는 그대로)</li>
 <li>명령어 : SW[7:0] 이 DIN 으로 바로 들어가고, <strong>T0 에지에</strong> IR ← SW</li>
 </ul>
 <p>보드에 올리기 전에 <a href="/teaching/fpga/sim/lab6-processor.html">간단한 프로세서 시뮬레이터</a> 에서 「명령을 스위치로 넣기」 를 켜면 보드와 똑같이 연습할 수 있다. 클럭 한 번마다 레지스터 · 버스 · 제어 신호가 보인다.</p>
@@ -124,7 +125,7 @@ a.dl:hover{opacity:.9}
 <pre><code>add wave /tb_part1/Tstep /tb_part1/Run
 add wave -radix hex /tb_part1/DIN /tb_part1/R0 /tb_part1/R1
 </code></pre>
-<p>테스트벤치는 리셋 뒤 Run = 1 로 두고, 명령이 끝나 T0 으로 돌아올 때마다 DIN(스위치)을 다음 명령으로 바꾼다.</p>
+<p>테스트벤치의 클럭 한 번이 보드의 KEY[1] 한 번(눌렀다 떼기)이다. 테스트벤치는 리셋 뒤 Run = 1 로 두고, 명령이 끝나 T0 으로 돌아올 때마다 DIN(스위치)을 다음 명령으로 바꾼다.</p>
 <div class="tbl-wrap"><table>
 <thead><tr><th>DIN</th><th>명령</th><th>끝난 뒤</th><th>단계 수</th></tr></thead>
 <tbody>
@@ -151,13 +152,14 @@ add wave -radix hex /tb_part1/DIN /tb_part1/R0 /tb_part1/R1
 <li>File &gt; New Project Wizard : 폴더 <code>C:\FPGA\lab6\part1</code> (ModelSim 과 같은 폴더), 프로젝트 이름 · top = <code>part1</code></li>
 <li>파일 세 개 추가 (Add Files 쪽) : <code>part1.v proc.v hex_dec.v</code> (<code>tb_part1.v</code> 는 넣지 않는다)</li>
 <li>칩 이름 넣기 (Family, Device 쪽) : <code>5CSEMA5F31C6</code> → Finish</li>
-<li>Assignments &gt; Import Assignments → <code>C:\FPGA\DE1_SoC.qsf</code> (CLOCK_50, SW, KEY, LEDR, HEX 가 핀 번호를 받는다)</li>
+<li>Assignments &gt; Import Assignments → <code>C:\FPGA\DE1_SoC.qsf</code> (SW, KEY, LEDR, HEX 가 핀 번호를 받는다)</li>
 <li>컴파일 (Processing &gt; Start Compilation)</li>
 <li>컴파일 확인 (아래) → Programmer 로 보드에 올리기</li>
 </ol>
 <h3>컴파일 확인</h3>
 <ul>
 <li>Compilation Report 의 Warning 에 <code>(10240) … inferring latch(es)</code> 가 <strong>없어야 한다</strong>. 있으면 출력 결정의 맨 앞 기본값 줄을 지웠거나, <code>take</code> 의 기본값 · <code>default</code> 를 지운 경우가 많다 (조합 회로는 「모든 경우에 값을 정한다」)</li>
+<li>「KEY[1] 이 클럭 전용 핀이 아니다」 (16406, 16407) 와 「Timing requirements not met」 경고는 나와도 된다. 손으로 누르는 느린 클럭이라 문제없다</li>
 <li>Analysis &amp; Synthesis › State Machines 에 <code>proc:u_proc|state</code> 하나 (T0 ~ T3)</li>
 <li>Tools &gt; Netlist Viewers &gt; State Machine Viewer : 상태 네 개와 화살표가 위 상태표와 같은가</li>
 <li>Tools &gt; Netlist Viewers &gt; RTL Viewer : 레지스터 · 덧셈 · 뺄셈 · MUX 가 위 데이터 경로 그림과 같은가</li>
@@ -170,7 +172,7 @@ add wave -radix hex /tb_part1/DIN /tb_part1/R0 /tb_part1/R1
 <tr><td>SW[7:0]</td><td>DIN</td><td>명령어 8비트 (왼쪽 SW[7] 이 비트 7)</td></tr>
 <tr><td>SW[9]</td><td>Run</td><td>T0 에서 1 이면 실행, 0 이면 T0 에서 기다림</td></tr>
 <tr><td>SW[8]</td><td>-</td><td>쓰지 않음</td></tr>
-<tr><td>KEY[1]</td><td>step</td><td>누를 때마다 한 단계</td></tr>
+<tr><td>KEY[1]</td><td>Clock</td><td>클럭 : 눌렀다 떼면 한 단계</td></tr>
 <tr><td>KEY[0]</td><td>reset_n</td><td><strong>리셋</strong> (레지스터 · PC 모두 0, T0)</td></tr>
 <tr><td>HEX5~4</td><td>R0</td><td>16진수</td></tr>
 <tr><td>HEX3~2</td><td>R1</td><td>16진수</td></tr>
@@ -194,8 +196,8 @@ add wave -radix hex /tb_part1/DIN /tb_part1/R0 /tb_part1/R1
 <p><strong>한 명령 넣는 순서</strong></p>
 <ol>
 <li>KEY[0] 으로 리셋, SW[9] = 1 (Run)</li>
-<li>T0 (LEDR[1:0] = 00) 에서 SW[7:0] 에 명령을 세우고 KEY[1] → IR ← SW, PC + 1</li>
-<li>KEY[1] 을 계속 누른다. Done (LEDR[9]) 이 켜진 단계에서 누르면 결과가 레지스터에 들어가고 T0 으로 돌아온다</li>
+<li>T0 (LEDR[1:0] = 00) 에서 SW[7:0] 에 명령을 세우고 KEY[1] 을 눌렀다 떼면 IR ← SW, PC + 1</li>
+<li>KEY[1] 을 계속 눌렀다 뗀다. Done (LEDR[9]) 이 켜진 단계에서 눌렀다 떼면 결과가 레지스터에 들어가고 T0 으로 돌아온다</li>
 <li>T0 으로 돌아오면 다음 명령을 세운다</li>
 </ol>
 <p>ModelSim 과 같은 네 명령으로 먼저 해 본다.</p>
@@ -247,6 +249,7 @@ add wave -radix hex /tb_part1/DIN /tb_part1/R0 /tb_part1/R1
 <li>Quartus 에 <code>tb_part1.v</code> 까지 추가 → 테스트벤치는 보드에 올릴 수 없다. ModelSim 에만 넣는다</li>
 <li>top 이름을 <code>proc</code> 로 정함 → 핀이 맞지 않는다. top 은 <code>part1</code></li>
 <li>KEY[0] 을 「다음」 으로 누름 → 리셋된다. 한 단계는 KEY[1]</li>
+<li>KEY[1] 을 누른 채로 「안 바뀐다」 → 떼는 순간에 한 단계 간다</li>
 <li>T1 ~ T3 중에 명령을 바꾸고 「안 바뀐다」 → IR 은 T0 에지에만 SW 를 받는다</li>
 <li>스위치 비트 순서를 거꾸로 → 표의 비트를 왼쪽부터 SW[7], SW[6] … SW[0] 에 맞춘다</li>
 </ul>
