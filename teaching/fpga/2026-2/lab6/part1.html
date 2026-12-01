@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Part1 스위치로 명령어 넣기 | 문상국</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/assets/style.css?v=202611231207">
+<style>
+.rd h2{font-size:20px;margin:36px 0 10px}
+.rd table{border-collapse:collapse;margin:10px 0;font-size:15px}.rd th,.rd td{border:1px solid var(--line,#d0d7de);padding:6px 12px;text-align:left;vertical-align:top}
+.rd code{font-family:Consolas,"D2Coding",monospace;font-size:.92em;background:rgba(127,127,127,.12);padding:1px 5px;border-radius:4px}
+.rd pre{background:rgba(127,127,127,.10);padding:12px 14px;border-radius:6px;overflow:auto;line-height:1.5}.rd pre code{background:none;padding:0}
+.rd blockquote{margin:10px 0;padding:8px 14px;background:rgba(224,168,0,.12);border-left:4px solid #e0a800}
+.rd img{max-width:100%;height:auto;border:1px solid var(--line,#e3e3e3);border-radius:6px;background:#fff}
+.rd li{margin:3px 0}
+a.dl{display:inline-block;margin:6px 10px 6px 0;padding:9px 18px;border-radius:8px;background:var(--acc,#A62C52);color:#fff;font-weight:700;text-decoration:none}
+a.dl:hover{opacity:.9}
+.tbl-wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><a class="univ" href="https://www.mokwon.ac.kr/kr/" title="목원대학교 홈페이지"><img class="lg-l" src="/assets/logo.svg" alt="목원대학교" width="130" height="33"><img class="lg-d" src="/assets/logo-dark.svg" alt="" width="130" height="33"></a><a class="nm" href="https://www.mokwon.ac.kr/electronics/" title="목원대학교 전기전자공학과 홈페이지">전기전자공학과</a></div>
+  <nav class="menu"><a href="/">소개</a><a href="/publications.html">논문</a><a class="on" href="/teaching/">수업</a><a class="lang" href="/en/teaching/fpga/" hreflang="en" lang="en">English</a></nav>
+</div></header>
+<main><div class="wrap">
+  <p class="crumb"><a href="/teaching/">수업·시뮬레이터</a> › <a href="/teaching/fpga/">FPGA 설계</a> › <a href="./">2026-2 Lab 6</a> ›</p>
+  <h1>Part1 「스위치로 명령어 넣기」</h1>
+  <p><a class="dl" href="part1.zip" download>실습 파일 받기 (zip)</a> <code>.v</code> 파일 4개, <code>proc.v</code> 에 빈칸이 있는 판</p>
+  <div class="rd">
+<p>앞에서 손으로 따라간 8비트 프로세서 <code>proc.v</code> 를 직접 완성해 보드에 올린다.
+명령어는 ROM 대신 <strong>스위치 SW[7:0]</strong> 으로 한 개씩 넣고, <strong>KEY[1]</strong> 을 누를 때마다 한 단계(T0 → T1 → T2 → T3)씩 실행한다.
+여기서 완성한 <code>proc.v</code> 는 Part2 에서 그대로 쓴다. 바뀌는 것은 명령이 오는 곳(DIN)이 스위치에서 ROM 으로 바뀌는 것뿐이다.</p>
+
+<h2>파일</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>파일</th><th>하는 일</th><th>고칠 곳</th></tr></thead>
+<tbody>
+<tr><td><code>part1.v</code></td><td>top : 보드의 SW · KEY · LEDR · HEX 와 프로세서를 잇는다. KEY[1] 을 「한 단계」 신호 step 으로 만든다</td><td>없음</td></tr>
+<tr><td><code>proc.v</code></td><td>프로세서 : 명령어 필드, 분기 조건, 제어 FSM, 데이터 경로(레지스터 · 덧셈 · 뺄셈 · 버스 MUX)</td><td><strong>빈칸 세 곳</strong> (아래)</td></tr>
+<tr><td><code>tb_part1.v</code></td><td>ModelSim 테스트벤치 : 명령 네 개를 차례로 넣는다</td><td>없음</td></tr>
+<tr><td><code>hex_dec.v</code></td><td>4비트 → 7-세그먼트 숫자</td><td>없음</td></tr>
+</tbody></table></div>
+
+<h2>먼저 그림으로 : 데이터 경로와 보드 연결</h2>
+<p><img alt="프로세서 데이터 경로" src="part1_datapath.png" /></p>
+<p>빨간 글자가 제어 FSM 이 단계마다 켜는 신호다. <strong>Part1 에서는 오른쪽 위 ROM 자리에 스위치 SW[7:0] 이 들어간다.</strong></p>
+<p><img alt="보드와 FPGA 연결" src="part1_board.png" /></p>
+<ul>
+<li>프로세서는 CLOCK_50 하나로 돈다. <code>En</code> 이 1 인 클럭에서만 한 단계 간다</li>
+<li>KEY[1] 을 누른 순간 한 클럭만 1 이 되는 신호가 <code>step</code> 이고, 이것이 <code>En</code> 으로 들어간다 (Lab 5 의 버튼 에지 <code>key_s</code> · <code>key_d</code> 와 같은 회로)</li>
+<li>명령어 : SW[7:0] 이 DIN 으로 바로 들어가고, <strong>T0 에지에</strong> IR ← SW</li>
+</ul>
+<p>보드에 올리기 전에 <a href="/teaching/fpga/sim/lab6-processor.html">간단한 프로세서 시뮬레이터</a> 에서 「명령을 스위치로 넣기」 를 켜면 보드와 똑같이 연습할 수 있다. 클럭 한 번마다 레지스터 · 버스 · 제어 신호가 보인다.</p>
+
+<h2>빈칸 채우기 (<code>proc.v</code>)</h2>
+<p>빈칸은 세 곳이다. 빈칸을 채우지 않아도 컴파일 오류는 나지 않는다. 대신 결과가 틀리게 나온다 (아래 「ModelSim 으로 확인」 참고).</p>
+
+<h3>빈칸 1 : 분기 조건 <code>take</code> (46~49행)</h3>
+<p>분기 명령 <code>11 CC 주소</code> 의 CC 에 따라 「분기할까?」 를 정한다. Z · N 은 마지막 add · sub 의 결과가 0 인지, 음수인지다.</p>
+<div class="tbl-wrap"><table>
+<thead><tr><th>CC</th><th>명령</th><th>분기하는 때</th></tr></thead>
+<tbody>
+<tr><td>00</td><td><code>b</code></td><td>항상</td></tr>
+<tr><td>01</td><td><code>beq</code></td><td>결과가 0 이면 (Z = 1)</td></tr>
+<tr><td>10</td><td><code>bne</code></td><td>결과가 0 이 아니면 (Z = 0)</td></tr>
+<tr><td>11</td><td><code>bmi</code></td><td>결과가 음수면 (N = 1)</td></tr>
+</tbody></table></div>
+<pre><code>2'b00: take = 1'b0;      // 빈칸: b   (항상)
+2'b01: take = 1'b0;      // 빈칸: beq (0이면)
+2'b10: take = 1'b0;      // 빈칸: bne (0이 아니면)
+2'b11: take = 1'b0;      // 빈칸: bmi (음수면)
+</code></pre>
+<p>오른쪽 <code>1'b0</code> 을 <code>1'b1</code>, <code>Z</code>, <code>~Z</code>, <code>N</code> 중 알맞은 것으로 바꾼다. (<code>~</code> : 비트 뒤집기)</p>
+
+<h3>빈칸 2 · 3 : 제어 신호 T2 (101~102행), T3 (105행)</h3>
+<p>출력 결정 <code>always @(*)</code> 는 맨 앞에서 모든 신호를 0 으로 두고, 단계마다 켤 것만 1 로 적는다. 아래 상태표의 「현재 출력」 칸을 그대로 옮기면 된다.</p>
+<div class="tbl-wrap"><table>
+<thead><tr><th>현재 상태</th><th>다음 상태</th><th>현재 출력 (제어 신호)</th></tr></thead>
+<tbody>
+<tr><td>T0 · 가져오기</td><td>Run=0 → T0, Run=1 → T1</td><td><code>IRin = Run</code></td></tr>
+<tr><td>T1 · 해독 · 실행</td><td>mv · b · bmi → T0, add · sub → T2</td><td>mv : <code>Sel=rY/#D, Rin, Done</code><br>분기 : 조건이 맞으면 <code>PCin</code>, <code>Done</code><br>add · sub : <code>Sel=rX, Ain</code></td></tr>
+<tr><td>T2 · 연산</td><td>항상 → T3</td><td><strong><code>Sel=rY/#D, Gin</code> (sub : <code>AddSub=1</code>)</strong></td></tr>
+<tr><td>T3 · 결과 저장</td><td>항상 → T0</td><td><strong><code>Sel=G, Rin, Done</code></strong></td></tr>
+</tbody></table></div>
+<p>코드에서 쓰는 꼴은 T1 의 mv 칸에 이미 있다. 그대로 본떠 쓴다.</p>
+<pre><code>MV:  begin                 // rX &lt;- rY/#D
+         Sel = IMM ? SEL_D : {1'b0, rY};    // IMM=1 이면 #D, 0 이면 rY
+         Rin = 1'b1; Done = 1'b1;
+     end
+</code></pre>
+<ul>
+<li><code>Sel</code> 값 : 0 ~ 3 = R0 ~ R3, <code>SEL_D</code> = #D (명령 안의 3비트 수), <code>SEL_G</code> = G</li>
+<li>뺄셈인지는 <code>op == SUB</code> 로 안다. <code>AddSub = (op == SUB);</code> 처럼 조건식을 그대로 넣어도 된다</li>
+<li>한 줄에 문장을 여러 개 써도 된다 : <code>Rin = 1'b1; Done = 1'b1;</code></li>
+</ul>
+
+<h2>하는 순서 (ModelSim 으로 먼저 확인하고 Quartus 로)</h2>
+<ol>
+<li>실습 파일 <code>part1.zip</code> 을 받아 압축을 풀고, 파일 네 개를 <code>C:\FPGA\lab6\part1</code> 폴더에 넣는다 (팀즈 학습 자료 › labs › lab6 › part1 의 파일을 써도 된다)</li>
+<li>ModelSim 에서 빈칸을 채우고 확인한다 (아래)</li>
+<li>Quartus 로 컴파일해 래치 경고가 없는지 보고 보드에 올린다 (아래)</li>
+<li>보드에서 명령어를 직접 만들어 넣고 한 단계씩 따라간다 (아래)</li>
+</ol>
+
+<h2>ModelSim 으로 확인</h2>
+<blockquote>
+<p>한글 주석이 「ë§ì」 처럼 깨져 보이면 Transcript 창에 <code>set PrefSource(encoding) utf-8</code> 을 입력하고 파일을 닫았다가 다시 연다. (코드는 그대로라 컴파일에는 영향이 없다)</p>
+</blockquote>
+<ol>
+<li>File &gt; New &gt; Project : Project Name <code>part1</code>, Project Location <code>C:/FPGA/lab6/part1</code>, Default Library Name <code>work</code></li>
+<li>Add Existing File : <code>proc.v</code>, <code>tb_part1.v</code> 두 개 (테스트벤치는 <code>part1.v</code> 없이 <code>proc</code> 를 바로 시험한다)</li>
+<li>빈칸 채우기 : Project 창에서 <code>proc.v</code> 를 더블클릭해 열고 빈칸 세 곳을 고친 뒤 <code>Ctrl+S</code></li>
+<li>Compile &gt; Compile All (두 파일 모두 초록 체크인지 본다)</li>
+<li>Simulate &gt; Start Simulation → <code>work</code> 안의 <code>tb_part1</code> → OK</li>
+<li>파형에 넣을 신호 : 왼쪽 <code>sim</code> 창에서 <code>tb_part1</code> 을 클릭 → Objects 창에서 <code>Tstep DIN Run R0 R1</code> 을 골라 오른쪽 클릭 › Add Wave</li>
+<li>Radix : <code>DIN</code>, <code>R0</code>, <code>R1</code> 을 고르고 오른쪽 클릭 › Radix › <strong>Hexadecimal</strong></li>
+<li>Transcript 창에 <code>run -all</code> → Wave 창을 클릭하고 <code>F</code> 키 (Zoom Full)</li>
+</ol>
+<p>6 · 7 번은 Transcript 에 붙여 넣어 한 번에 해도 된다.</p>
+<pre><code>add wave /tb_part1/Tstep /tb_part1/Run
+add wave -radix hex /tb_part1/DIN /tb_part1/R0 /tb_part1/R1
+</code></pre>
+<p>테스트벤치는 리셋 뒤 Run = 1 로 두고, 명령이 끝나 T0 으로 돌아올 때마다 DIN(스위치)을 다음 명령으로 바꾼다.</p>
+<div class="tbl-wrap"><table>
+<thead><tr><th>DIN</th><th>명령</th><th>끝난 뒤</th><th>단계 수</th></tr></thead>
+<tbody>
+<tr><td>0x27</td><td><code>mv r0, #7</code></td><td>R0 = 0x07</td><td>2 (T0 · T1)</td></tr>
+<tr><td>0x66</td><td><code>add r0, #6</code></td><td>R0 = 0x0D</td><td>4 (T0 ~ T3)</td></tr>
+<tr><td>0x2C</td><td><code>mv r1, #4</code></td><td>R1 = 0x04</td><td>2</td></tr>
+<tr><td>0x81</td><td><code>sub r0, r1</code></td><td>R0 = 0x09</td><td>4</td></tr>
+</tbody></table></div>
+<p>Transcript 에 이 줄이 나오면 맞다.</p>
+<pre><code># r0 = 09, r1 = 04, r2 = 00, pc = 4
+</code></pre>
+<ul>
+<li>Wave 에서 <code>R0</code> 가 0x00 → 0x07 → 0x0D → 0x09, <code>R1</code> 이 0x04 로 바뀌는지 본다</li>
+<li>Run 이 0 으로 내려간 (260 ns) 뒤에는 <code>Tstep</code> 이 0 (T0) 에서 멈춘다</li>
+<li><code>pc = 4</code> : 명령 네 개를 가져왔기 때문이다 (가져올 때마다 PC + 1)</li>
+</ul>
+<blockquote>
+<p><strong><code>r0 = 07</code> 이 나오면</strong> T2 · T3 빈칸을 채우지 않은 것이다. mv 는 T1 에서 끝나 R0 = 0x07 까지는 맞지만, add · sub 는 T2 에서 계산(Gin)하고 T3 에서 저장(Rin)해야 해서 R0 가 바뀌지 않는다.<br>
+<strong>빈칸 1 (take) 은 이 테스트벤치로는 확인되지 않는다.</strong> 분기 명령을 넣지 않기 때문이다. 보드의 「내가 ROM 되어 보기」 에서 <code>b LOOP</code> 가 PC 를 4 로 바꾸는지로 확인한다.</p>
+</blockquote>
+
+<h2>Quartus 로 보드에 올리기</h2>
+<ol>
+<li>File &gt; New Project Wizard : 폴더 <code>C:\FPGA\lab6\part1</code> (ModelSim 과 같은 폴더), 프로젝트 이름 · top = <code>part1</code></li>
+<li>파일 세 개 추가 (Add Files 쪽) : <code>part1.v proc.v hex_dec.v</code> (<code>tb_part1.v</code> 는 넣지 않는다)</li>
+<li>칩 이름 넣기 (Family, Device 쪽) : <code>5CSEMA5F31C6</code> → Finish</li>
+<li>Assignments &gt; Import Assignments → <code>C:\FPGA\DE1_SoC.qsf</code> (CLOCK_50, SW, KEY, LEDR, HEX 가 핀 번호를 받는다)</li>
+<li>컴파일 (Processing &gt; Start Compilation)</li>
+<li>컴파일 확인 (아래) → Programmer 로 보드에 올리기</li>
+</ol>
+<h3>컴파일 확인</h3>
+<ul>
+<li>Compilation Report 의 Warning 에 <code>(10240) … inferring latch(es)</code> 가 <strong>없어야 한다</strong>. 있으면 출력 결정의 맨 앞 기본값 줄을 지웠거나, <code>take</code> 의 기본값 · <code>default</code> 를 지운 경우가 많다 (조합 회로는 「모든 경우에 값을 정한다」)</li>
+<li>Analysis &amp; Synthesis › State Machines 에 <code>proc:u_proc|state</code> 하나 (T0 ~ T3)</li>
+<li>Tools &gt; Netlist Viewers &gt; State Machine Viewer : 상태 네 개와 화살표가 위 상태표와 같은가</li>
+<li>Tools &gt; Netlist Viewers &gt; RTL Viewer : 레지스터 · 덧셈 · 뺄셈 · MUX 가 위 데이터 경로 그림과 같은가</li>
+</ul>
+
+<h2>스위치 · 버튼 · 불</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>보드</th><th>코드 신호</th><th>뜻</th></tr></thead>
+<tbody>
+<tr><td>SW[7:0]</td><td>DIN</td><td>명령어 8비트 (왼쪽 SW[7] 이 비트 7)</td></tr>
+<tr><td>SW[9]</td><td>Run</td><td>T0 에서 1 이면 실행, 0 이면 T0 에서 기다림</td></tr>
+<tr><td>SW[8]</td><td>-</td><td>쓰지 않음</td></tr>
+<tr><td>KEY[1]</td><td>step</td><td>누를 때마다 한 단계</td></tr>
+<tr><td>KEY[0]</td><td>reset_n</td><td><strong>리셋</strong> (레지스터 · PC 모두 0, T0)</td></tr>
+<tr><td>HEX5~4</td><td>R0</td><td>16진수</td></tr>
+<tr><td>HEX3~2</td><td>R1</td><td>16진수</td></tr>
+<tr><td>HEX1~0</td><td>R2</td><td>16진수</td></tr>
+<tr><td>LEDR[7:4]</td><td>PC</td><td>다음에 가져올 명령 주소</td></tr>
+<tr><td>LEDR[1:0]</td><td>Tstep</td><td>현재 단계 (00 = T0, 01 = T1, 10 = T2, 11 = T3)</td></tr>
+<tr><td>LEDR[9]</td><td>Done</td><td>현재 단계가 명령의 마지막 단계</td></tr>
+</tbody></table></div>
+<blockquote><p><strong>버튼 역할이 Lab 5 와 다르다.</strong> Part1 은 KEY[0] = 리셋, KEY[1] = 한 단계. (Lab 5 는 KEY[3] 리셋, KEY[0] 다음)</p></blockquote>
+
+<h2>보드에서 ⓵ : 명령어를 비트로 만들어 넣기</h2>
+<p>명령 형식 (8비트) : <code>op(2) IMM(1) rX(2) rY/#D(3)</code>, 분기는 <code>11 CC(2) 주소(4)</code></p>
+<div class="tbl-wrap"><table>
+<thead><tr><th>op</th><th>명령</th><th>IMM</th></tr></thead>
+<tbody>
+<tr><td>00</td><td>mv</td><td rowspan="3">1 이면 아래 3비트가 수 #D (0 ~ 7), 0 이면 아래 2비트가 rY</td></tr>
+<tr><td>01</td><td>add</td></tr>
+<tr><td>10</td><td>sub</td></tr>
+<tr><td>11</td><td>분기</td><td>(IMM 자리부터 CC 2비트)</td></tr>
+</tbody></table></div>
+<p><strong>한 명령 넣는 순서</strong></p>
+<ol>
+<li>KEY[0] 으로 리셋, SW[9] = 1 (Run)</li>
+<li>T0 (LEDR[1:0] = 00) 에서 SW[7:0] 에 명령을 세우고 KEY[1] → IR ← SW, PC + 1</li>
+<li>KEY[1] 을 계속 누른다. Done (LEDR[9]) 이 켜진 단계에서 누르면 결과가 레지스터에 들어가고 T0 으로 돌아온다</li>
+<li>T0 으로 돌아오면 다음 명령을 세운다</li>
+</ol>
+<p>ModelSim 과 같은 네 명령으로 먼저 해 본다.</p>
+<div class="tbl-wrap"><table>
+<thead><tr><th>명령</th><th>SW[7:0]</th><th>누름</th><th>끝난 뒤</th></tr></thead>
+<tbody>
+<tr><td><code>mv  r0, #7</code></td><td><code>00 1 00 111</code> (0x27)</td><td>2</td><td>HEX5~4 = 07</td></tr>
+<tr><td><code>add r0, #6</code></td><td><code>01 1 00 110</code> (0x66)</td><td>4</td><td>HEX5~4 = 0d</td></tr>
+<tr><td><code>mv  r1, #4</code></td><td><code>00 1 01 100</code> (0x2C)</td><td>2</td><td>HEX3~2 = 04</td></tr>
+<tr><td><code>sub r0, r1</code></td><td><code>10 0 00 001</code> (0x81)</td><td>4</td><td>HEX5~4 = 09</td></tr>
+</tbody></table></div>
+<ul>
+<li>IR 은 T0 에지에만 SW 를 받는다. T1 ~ T3 동안 스위치를 바꿔도 현재 명령은 그대로라, 그동안 다음 명령을 미리 세워도 된다</li>
+<li>mv 는 2번, add · sub 는 4번 누른다. 더 누르는 두 단계(T2, T3)에서 무엇이 들어가는지 LEDR 과 HEX 를 보며 확인한다</li>
+</ul>
+<p><strong>해 보기</strong> : R2 에 5 를 넣고 → R2 + R2 → 1 을 뺀다. 세 명령의 SW[7:0] 을 위 형식으로 직접 만든다. HEX1~0 이 05 → 0A → 09 면 맞다.</p>
+
+<h2>보드에서 ⓶ : Run 실험, 그리고 내가 ROM 되어 보기</h2>
+<p><strong>Run 실험 (SW[9])</strong></p>
+<ul>
+<li>Run = 0 : KEY[1] 을 눌러도 T0 에서 그대로다 (LEDR[1:0] = 00, PC 도 그대로)</li>
+<li>Run = 1 로 두고 스위치를 바꾸지 않은 채 계속 누르면 같은 명령을 또 읽는다 → <code>add r0, #1</code> 을 세워 두면 4번 누를 때마다 R0 + 1</li>
+<li>분기 <code>b</code> · <code>bmi</code> 는 LEDR 의 PC 를 바꿀 뿐이다. 다음 명령은 여전히 내가 스위치로 세운다</li>
+</ul>
+<p><strong>내가 ROM 되어 보기</strong> : 나눗셈 13 ÷ 4 프로그램 (ROM 0 ~ 9번지) 을 스위치로 돌린다. T0 에서 LEDR[7:4] 의 PC 가 가리키는 칸을 아래 표에서 찾아 SW 에 세운다.</p>
+<div class="tbl-wrap"><table>
+<thead><tr><th>주소</th><th>라벨</th><th>명령</th><th>16진</th><th>하는 일</th></tr></thead>
+<tbody>
+<tr><td>0</td><td></td><td><code>mv  r0, #7</code></td><td>0x27</td><td>R0 = 7</td></tr>
+<tr><td>1</td><td></td><td><code>add r0, #6</code></td><td>0x66</td><td>R0 = 13</td></tr>
+<tr><td>2</td><td></td><td><code>mv  r1, #4</code></td><td>0x2C</td><td>R1 = 4</td></tr>
+<tr><td>3</td><td></td><td><code>mv  r2, #0</code></td><td>0x30</td><td>R2 = 0 (몫)</td></tr>
+<tr><td>4</td><td>LOOP</td><td><code>sub r0, r1</code></td><td>0x81</td><td>R0 − 4</td></tr>
+<tr><td>5</td><td></td><td><code>bmi RESTORE</code></td><td>0xF8</td><td>음수면 8번지로</td></tr>
+<tr><td>6</td><td></td><td><code>add r2, #1</code></td><td>0x71</td><td>몫 + 1</td></tr>
+<tr><td>7</td><td></td><td><code>b   LOOP</code></td><td>0xC4</td><td>4번지로</td></tr>
+<tr><td>8</td><td>RESTORE</td><td><code>add r0, r1</code></td><td>0x41</td><td>되돌리기 : 나머지</td></tr>
+<tr><td>9</td><td>END</td><td><code>b   END</code></td><td>0xC9</td><td>멈춤</td></tr>
+</tbody></table></div>
+<ul>
+<li>PC 는 T0 에지(가져오기)에 1 늘어난다. 그래서 <strong>T0 에서 보이는 PC 가 이번에 세울 칸</strong>이다</li>
+<li>분기하면 T1 에지에 PC 가 바뀐다. <code>b LOOP</code> 뒤 PC 가 4 로 돌아가지 않으면 빈칸 1 (take) 을 다시 본다</li>
+<li>끝까지 돌리면 명령 19개, KEY[1] 56번 → <strong>R0 = 01 (나머지), R2 = 03 (몫)</strong></li>
+</ul>
+<p>Part2 에서는 같은 <code>proc.v</code> 에 ROM 을 붙인다. PC 가 가리키는 칸을 ROM 이 바로 내놓으므로, 56번 누르던 일을 자동 모드가 14초에 끝낸다.</p>
+
+<h2>흔한 실수</h2>
+<ul>
+<li>Quartus 에 <code>tb_part1.v</code> 까지 추가 → 테스트벤치는 보드에 올릴 수 없다. ModelSim 에만 넣는다</li>
+<li>top 이름을 <code>proc</code> 로 정함 → 핀이 맞지 않는다. top 은 <code>part1</code></li>
+<li>KEY[0] 을 「다음」 으로 누름 → 리셋된다. 한 단계는 KEY[1]</li>
+<li>T1 ~ T3 중에 명령을 바꾸고 「안 바뀐다」 → IR 은 T0 에지에만 SW 를 받는다</li>
+<li>스위치 비트 순서를 거꾸로 → 표의 비트를 왼쪽부터 SW[7], SW[6] … SW[0] 에 맞춘다</li>
+</ul>
+  </div>
+</div></main>
+<footer><div class="wrap"><a class="univ" href="https://www.mokwon.ac.kr/kr/" title="목원대학교 홈페이지"><img class="lg-l" src="/assets/logo.svg" alt="목원대학교" width="130" height="33"><img class="lg-d" src="/assets/logo-dark.svg" alt="" width="130" height="33"></a><span>© 2026 문상국</span><span>마지막 수정 2026-12-01</span></div></footer>
+</body>
+</html>
