@@ -130,7 +130,7 @@ T3: begin                          // rX &lt;- G
 <li>빈칸 채우기 : Project 창에서 <code>proc.v</code> 를 더블클릭해 열고 빈칸 열 줄(46~49행, 101~103행, 106~108행)을 채운 뒤 <code>Ctrl+S</code></li>
 <li>Compile &gt; Compile All (두 파일 모두 초록 체크인지 본다)</li>
 <li>Simulate &gt; Start Simulation → <code>work</code> 안의 <code>tb_part1</code> → OK</li>
-<li>파형에 넣을 신호 : 왼쪽 <code>sim</code> 창에서 <code>tb_part1</code> 을 클릭 → Objects 창에서 <code>Tstep DIN Run R0 R1</code> 을 골라 오른쪽 클릭 › Add Wave</li>
+<li>파형에 넣을 신호 : 왼쪽 <code>sim</code> 창에서 <code>tb_part1</code> 을 클릭 → Objects 창에서 <code>Tstep DIN Run R0 R1</code> 을 골라 오른쪽 클릭 › Add Wave<ul><li><code>Tstep</code> : time step, 현재 단계 (0 ~ 3 = T0 ~ T3). 프로세서의 <code>state</code> 를 밖으로 내보낸 것이다 (버튼 신호가 아니다)</li></ul></li>
 <li>Radix : <code>DIN</code>, <code>R0</code>, <code>R1</code> 을 고르고 오른쪽 클릭 › Radix › <strong>Hexadecimal</strong></li>
 <li>Transcript 창에 <code>run -all</code> → Wave 창을 클릭하고 <code>F</code> 키 (Zoom Full)</li>
 </ol>
