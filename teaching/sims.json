@@ -18,6 +18,19 @@
  "sims": [
   {
    "course": "ai-robot",
+   "file": "hidden-layer.html",
+   "title": "은닉층 시뮬레이터",
+   "week": "12주차",
+   "desc": "2×2 그림 하나로 고양이 · 조이스틱 · 자동차 점수를 내며, 층 하나의 W · x + b 에서 은닉층 · ReLU · 출력층까지 차례로 계산합니다. 동그라미를 누르면 W 의 그 줄과 들어오는 선이 함께 빛납니다. ReLU 를 끄면 두 층이 W 하나로 합쳐지는 것을 숫자로 확인하고, 층 크기에 따라 학습할 숫자가 얼마나 느는지 셉니다. 쪽마다 파이썬 · Octave 코드가 있습니다.",
+   "added": "2026-12-02",
+   "title_en": "Hidden Layer Simulator",
+   "week_en": "Week 12",
+   "desc_en": "Score a 2×2 image as cat, joystick, or car, starting from a single W·x + b layer and moving on to a hidden layer, ReLU, and the output layer. Click a circle to light up its row of W and its incoming lines. Turn ReLU off to see two layers collapse into one W, and count how the number of weights grows with layer size. Python and Octave code on every page.",
+   "status": "수정 중",
+   "status_en": "Being revised"
+  },
+  {
+   "course": "ai-robot",
    "file": "backprop.html",
    "title": "역전파 시뮬레이터",
    "week": "12주차",
