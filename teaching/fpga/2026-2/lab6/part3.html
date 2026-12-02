@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Part3 같은 프로세서로 최대공약수 | 문상국</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/assets/style.css?v=202611231207">
+<style>
+.rd h2{font-size:20px;margin:36px 0 10px}
+.rd table{border-collapse:collapse;margin:10px 0;font-size:15px}.rd th,.rd td{border:1px solid var(--line,#d0d7de);padding:6px 12px;text-align:left;vertical-align:top}
+.rd code{font-family:Consolas,"D2Coding",monospace;font-size:.92em;background:rgba(127,127,127,.12);padding:1px 5px;border-radius:4px}
+.rd pre{background:rgba(127,127,127,.10);padding:12px 14px;border-radius:6px;overflow:auto;line-height:1.5}.rd pre code{background:none;padding:0}
+.rd blockquote{margin:10px 0;padding:8px 14px;background:rgba(224,168,0,.12);border-left:4px solid #e0a800}
+.rd img{max-width:100%;height:auto;border:1px solid var(--line,#e3e3e3);border-radius:6px;background:#fff}
+.rd li{margin:3px 0}
+a.dl{display:inline-block;margin:6px 10px 6px 0;padding:9px 18px;border-radius:8px;background:var(--acc,#A62C52);color:#fff;font-weight:700;text-decoration:none}
+a.dl:hover{opacity:.9}
+.tbl-wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><a class="univ" href="https://www.mokwon.ac.kr/kr/" title="목원대학교 홈페이지"><img class="lg-l" src="/assets/logo.svg" alt="목원대학교" width="130" height="33"><img class="lg-d" src="/assets/logo-dark.svg" alt="" width="130" height="33"></a><a class="nm" href="https://www.mokwon.ac.kr/electronics/" title="목원대학교 전기전자공학과 홈페이지">전기전자공학과</a></div>
+  <nav class="menu"><a href="/">소개</a><a href="/publications.html">논문</a><a class="on" href="/teaching/">수업</a><a class="lang" href="/en/teaching/fpga/" hreflang="en" lang="en">English</a></nav>
+</div></header>
+<main><div class="wrap">
+  <p class="crumb"><a href="/teaching/">수업·시뮬레이터</a> › <a href="/teaching/fpga/">FPGA 설계</a> › <a href="./">2026-2 Lab 6</a> ›</p>
+  <h1>Part3 (심화) 「같은 프로세서로 최대공약수」</h1>
+  <p><a class="dl" href="part3.zip" download>실습 파일 받기 (zip)</a> <code>rom_gcd.v</code> 한 개. 나머지는 Part2 프로젝트를 그대로 쓴다</p>
+  <div class="rd">
+<p>Part2 의 프로세서와 보드 회로는 그대로 두고 <strong>ROM 의 프로그램만</strong> 바꾼다. 이번 프로그램은 두 수의 <strong>최대공약수</strong> gcd(12, 8) 이다.
+큰 쪽에서 작은 쪽을 빼는 일을 되풀이해, 두 수가 같아지면 그 수가 최대공약수다. 끝나면 <strong>R0 = R1 = 4</strong> 가 남는다.
+Part1 에서 채운 분기 조건 중 아직 쓰지 않은 <code>beq</code> 가 여기서 처음 쓰인다.</p>
+
+<h2>파일</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>파일</th><th>하는 일</th><th>고칠 곳</th></tr></thead>
+<tbody>
+<tr><td><code>rom_gcd.v</code></td><td>최대공약수 프로그램 (0x0 ~ 0xC번지). 모듈 이름이 <code>rom</code> 이라 <strong>rom.v 대신</strong> 넣는다</td><td>없음 (해 보기에서 바꿔 본다)</td></tr>
+<tr><td><code>part2.v</code> · <code>tb_proc.v</code> · <code>big_counter.v</code> · <code>hex_dec.v</code></td><td>Part2 와 같다 (<a href="part2.zip" download>Part2 zip</a>)</td><td>없음</td></tr>
+<tr><td><code>proc.v</code></td><td>Part1 에서 빈칸을 채운 프로세서</td><td>없음</td></tr>
+</tbody></table></div>
+<p>Part2 zip 에도 같은 <code>rom_gcd.v</code> 가 들어 있다. 이미 받아 두었으면 그것을 써도 된다.</p>
+
+<h2>보드 연결 : Part2 와 같다</h2>
+<p><img alt="Part2 보드와 FPGA 연결 (Part3 도 같다)" src="part2_board.png?v=20261201" /></p>
+<p>그림의 ROM 자리에 <code>rom_gcd.v</code> 가 들어갈 뿐, 스위치 · 버튼 · 불은 <a href="part2.html">Part2 설명</a> 과 같다. SW[9] = Run, SW[8] = 자동 · 한 단계, KEY[1] = 한 단계, KEY[0] = 리셋.</p>
+
+<h2>새로 쓰는 분기 : beq · bne</h2>
+<p>분기 명령은 <code>11 CC(2) 주소(4)</code> 꼴이다. CC 가 어떤 플래그를 볼지 정한다 (Part1 의 <code>take</code>).</p>
+<div class="tbl-wrap"><table>
+<thead><tr><th>CC</th><th>명령</th><th>가는 때</th><th>이 프로그램</th></tr></thead>
+<tbody>
+<tr><td>00</td><td><code>b</code></td><td>항상</td><td><code>b LOOP</code>, <code>b END</code></td></tr>
+<tr><td>01</td><td><code>beq</code></td><td>Z = 1 (앞 결과가 0, 두 수가 같다)</td><td><code>beq END</code> = 0xDC = 11 01 1100</td></tr>
+<tr><td>10</td><td><code>bne</code></td><td>Z = 0 (앞 결과가 0 이 아니다)</td><td>쓰지 않음 (해 보기)</td></tr>
+<tr><td>11</td><td><code>bmi</code></td><td>N = 1 (앞 결과가 음수)</td><td><code>bmi R1BIG</code> = 0xFA = 11 11 1010</td></tr>
+</tbody></table></div>
+<p>Z · N 은 마지막 add · sub 의 결과로 정해진다. 그래서 <code>sub r2, r1</code> 바로 뒤에 <code>beq</code> 와 <code>bmi</code> 를 두 번 이어 물어 세 갈래(같다 · R0 가 작다 · R0 가 크다)로 나눈다.</p>
+
+<h2>ROM 의 프로그램 : gcd(12, 8)</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>주소</th><th>라벨</th><th>명령</th><th>16진</th><th>하는 일</th></tr></thead>
+<tbody>
+<tr><td>0x0</td><td></td><td><code>mv  r0, #6</code></td><td>0x26</td><td>R0 = 6</td></tr>
+<tr><td>0x1</td><td></td><td><code>add r0, #6</code></td><td>0x66</td><td>R0 = 12</td></tr>
+<tr><td>0x2</td><td></td><td><code>mv  r1, #4</code></td><td>0x2C</td><td>R1 = 4</td></tr>
+<tr><td>0x3</td><td></td><td><code>add r1, #4</code></td><td>0x6C</td><td>R1 = 8</td></tr>
+<tr><td>0x4</td><td>LOOP</td><td><code>mv  r2, r0</code></td><td>0x10</td><td>R2 = R0 (R0 를 지키려고 복사)</td></tr>
+<tr><td>0x5</td><td></td><td><code>sub r2, r1</code></td><td>0x91</td><td>R2 = R0 − R1, Z · N 이 정해진다</td></tr>
+<tr><td>0x6</td><td></td><td><code>beq END</code></td><td>0xDC</td><td>같으면 (Z = 1) 끝으로</td></tr>
+<tr><td>0x7</td><td></td><td><code>bmi R1BIG</code></td><td>0xFA</td><td>R0 &lt; R1 (N = 1) 이면 0xA번지로</td></tr>
+<tr><td>0x8</td><td></td><td><code>mv  r0, r2</code></td><td>0x02</td><td>R0 = R0 − R1</td></tr>
+<tr><td>0x9</td><td></td><td><code>b   LOOP</code></td><td>0xC4</td><td>4번지로</td></tr>
+<tr><td>0xA</td><td>R1BIG</td><td><code>sub r1, r0</code></td><td>0x88</td><td>R1 = R1 − R0</td></tr>
+<tr><td>0xB</td><td></td><td><code>b   LOOP</code></td><td>0xC4</td><td>4번지로</td></tr>
+<tr><td>0xC</td><td>END</td><td><code>b   END</code></td><td>0xCC</td><td>제자리에서 멈춤</td></tr>
+</tbody></table></div>
+
+<h2>먼저 손으로 : 반복 세 바퀴</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>바퀴</th><th>R2 = R0 − R1</th><th>플래그</th><th>가는 곳</th><th>바퀴가 끝난 뒤</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>12 − 8 = 4 (0x04)</td><td>Z = 0, N = 0</td><td>0x8 <code>mv r0, r2</code></td><td>R0 = 4, R1 = 8</td></tr>
+<tr><td>2</td><td>4 − 8 = −4 (0xFC)</td><td>Z = 0, N = 1</td><td>0xA R1BIG</td><td>R0 = 4, R1 = 4</td></tr>
+<tr><td>3</td><td>4 − 4 = 0 (0x00)</td><td>Z = 1</td><td>0xC END</td><td><strong>R0 = R1 = 4</strong>, R2 = 0</td></tr>
+</tbody></table></div>
+<p>보드에 올리기 전에 <a href="/teaching/fpga/sim/lab6-processor.html">간단한 프로세서 시뮬레이터</a> 에서 클럭 한 번씩 따라가 볼 수 있다.</p>
+
+<h2>하는 순서 (Part2 프로젝트에서 ROM 만 바꾼다)</h2>
+<ol>
+<li>실습 파일 <code>part3.zip</code> 을 받아 아무 곳에 압축을 푼다 (<code>rom_gcd.v</code> 한 개)</li>
+<li>ModelSim 의 Part2 프로젝트에서 <code>rom.v</code> 를 빼고 <code>rom_gcd.v</code> 를 넣어 R0 · R1 을 확인한다 (아래)</li>
+<li>Quartus 의 Part2 프로젝트도 같이 바꿔 컴파일하고 보드에 올린다 (아래)</li>
+</ol>
+<blockquote><p><strong>rom.v 와 rom_gcd.v 를 함께 넣지 않는다.</strong> 둘 다 <code>module rom</code> 이라 「이미 있는 모듈」 오류가 난다. 언제나 하나만 프로젝트에 둔다. 나눗셈으로 돌아가려면 거꾸로 바꾼다.</p></blockquote>
+
+<h2>ModelSim 으로 확인</h2>
+<ol>
+<li>File &gt; Open 으로 Part2 프로젝트 (<code>C:/FPGA/lab6/part2/part2.mpf</code>) 를 연다</li>
+<li>Project 창에서 <code>rom.v</code> 를 오른쪽 클릭 → Remove from Project (파일은 폴더에 남는다)</li>
+<li>Project 창 빈 곳을 오른쪽 클릭 → Add to Project › Existing File → 압축 푼 곳의 <code>rom_gcd.v</code>, 창 아래 <strong>Copy to project directory</strong> 선택</li>
+<li>Compile &gt; Compile All (모두 초록 체크인지 본다)</li>
+<li>Simulate &gt; Start Simulation → <code>work</code> 안의 <code>tb_proc</code> → OK</li>
+<li>Transcript 에 아래를 붙여 넣고 <code>run -all</code> → Wave 창을 클릭하고 <code>F</code> 키 (Zoom Full)</li>
+</ol>
+<pre><code>add wave /tb_proc/Tstep /tb_proc/PC
+add wave -radix hex /tb_proc/R0 /tb_proc/R1 /tb_proc/R2
+add wave /tb_proc/dut/Z /tb_proc/dut/N
+</code></pre>
+<p>Transcript 의 마지막 줄은 아래처럼 나온다.</p>
+<pre><code># q = r2 = 0, r = r0 = 4
+</code></pre>
+<p>이 줄은 나눗셈용 <code>tb_proc.v</code> 가 찍는 것이라 q · r 이라는 이름은 무시한다. 결과는 Wave 에서 본다.</p>
+<ul>
+<li><code>R0</code> 는 0x0C → 0x04, <code>R1</code> 은 0x08 → 0x04 로 바뀌어 <strong>둘 다 0x04</strong> 에서 멈춘다</li>
+<li><code>R2</code> 는 바퀴마다 0x04 → 0xFC → 0x00 (위 손 계산 표의 R0 − R1)</li>
+<li><code>N</code> 은 R2 = 0xFC 일 때, <code>Z</code> 는 R2 = 0x00 일 때 1 이 된다. Z = 1 다음 <code>beq</code> 로 PC 가 0xC (END) 로 간다</li>
+<li>시뮬레이션이 멈추는 1.2 µs 안에 END 에 닿는다</li>
+</ul>
+<blockquote><p><strong>R0 = 0x00 이 되고 끝나지 않으면</strong> <code>proc.v</code> 의 <code>take</code> 에서 <code>beq</code> 줄 (<code>2'b01: take = Z;</code>) 을 확인한다. beq 가 가지 않으면 R0 − R1 = 0 을 지나쳐 R0 가 0 이 되고, R1BIG 와 LOOP 를 끝없이 돈다. Part2 의 나눗셈에는 beq 가 없어서 이 줄은 여기서 처음 확인된다.</p></blockquote>
+
+<h2>Quartus 로 보드에 올리기</h2>
+<ol>
+<li>File &gt; Open Project 로 Part2 프로젝트 (<code>C:\FPGA\lab6\part2\part2.qpf</code>) 를 연다</li>
+<li>Project &gt; Add/Remove Files in Project : <code>rom.v</code> 를 Remove, <code>rom_gcd.v</code> 를 Add (ModelSim 이 복사해 둔 <strong>이 폴더의 파일</strong>)</li>
+<li>컴파일 (Processing &gt; Start Compilation) → Programmer 로 보드에 올리기. 핀은 Part2 에서 넣은 그대로다</li>
+</ol>
+
+<h2>보드에서 ⓵ : 자동으로 결과 보기</h2>
+<ol>
+<li>SW[9] = 1, SW[8] = 1</li>
+<li>KEY[0] 으로 리셋</li>
+<li>50단계, 약 13초 뒤 <strong>HEX5~4 = 04 (R0), HEX3~2 = 04 (R1)</strong>, HEX1~0 = 00 (R2)</li>
+<li>끝나면 END 의 <code>b END</code> 를 되풀이한다 (LEDR[9] Done 이 깜빡인다)</li>
+</ol>
+
+<h2>보드에서 ⓶ : 한 단계로 갈림길 보기</h2>
+<p>SW[9] = 1, SW[8] = 0 으로 리셋한 뒤 KEY[1] 을 누르며 LEDR[7:4] 의 PC 를 본다. 0x0 ~ 0x3 준비 (12번 누름) 가 끝나면 HEX 에 R0 = 0C, R1 = 08 이 보인다.</p>
+<div class="tbl-wrap"><table>
+<thead><tr><th>바퀴</th><th>bmi 다음 PC</th><th>바퀴 끝의 HEX (R0 · R1 · R2)</th><th>누름</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>8 (분기 안 함)</td><td>04 · 08 · 04</td><td>14</td></tr>
+<tr><td>2</td><td>A (R1BIG 로 감)</td><td>04 · 04 · FC</td><td>16</td></tr>
+<tr><td>3</td><td>—  (beq 에서 C 로 감)</td><td>04 · 04 · 00</td><td>8</td></tr>
+</tbody></table></div>
+<p>add · sub 는 4번, mv · 분기는 2번 누른다. 3바퀴째는 <code>beq</code> 가 바로 END 로 가므로 <code>bmi</code> 까지 가지 않는다.</p>
+
+<p><strong>해 보기</strong></p>
+<ul>
+<li>⑴ <code>rom_gcd.v</code> 의 0x0 ~ 0x3번지를 바꿔 다른 두 수의 최대공약수를 구해 본다 (#D 는 0 ~ 7 이므로 큰 수는 <code>add</code> 로 키운다). 예 gcd(15, 6) = 3</li>
+<li>⑵ <code>beq END</code> 자리에 <code>bne</code> 를 써서 같은 일을 하도록 프로그램 순서를 바꿔 본다</li>
+<li>⑶ 프로젝트로 키워 보기 : 1부터 n 까지 더하기, 두 수 중 큰 수 고르기, 결과를 10진수로 HEX 에 보이기</li>
+</ul>
+
+<h2>흔한 실수</h2>
+<ul>
+<li><code>rom.v</code> 와 <code>rom_gcd.v</code> 를 함께 추가 → <code>module rom</code> 이 둘이라 오류. 하나만</li>
+<li>Transcript 의 「q = r2 = 0」 을 결과로 읽음 → 나눗셈용 줄이다. Wave 의 R0 · R1 을 본다</li>
+<li><code>take</code> 의 beq 줄이 틀림 → R0 가 0 이 되고 END 에 닿지 않는다</li>
+</ul>
+  </div>
+</div></main>
+<footer><div class="wrap"><a class="univ" href="https://www.mokwon.ac.kr/kr/" title="목원대학교 홈페이지"><img class="lg-l" src="/assets/logo.svg" alt="목원대학교" width="130" height="33"><img class="lg-d" src="/assets/logo-dark.svg" alt="" width="130" height="33"></a><span>© 2026 문상국</span><span>마지막 수정 2026-12-02</span></div></footer>
+</body>
+</html>

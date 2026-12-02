@@ -168,7 +168,7 @@ add wave /tb_proc/dut/N
 </ul>
 
 <h2>Part3 (심화) : 같은 프로세서로 최대공약수</h2>
-<p>큰 쪽에서 작은 쪽을 빼는 일을 되풀이해, 두 수가 같아지면 그 수가 최대공약수다. 새 분기 명령 <code>beq</code> (Z = 1, 같다) 와 <code>bne</code> (Z = 0) 를 쓴다.</p>
+<p>큰 쪽에서 작은 쪽을 빼는 일을 되풀이해, 두 수가 같아지면 그 수가 최대공약수다. 새 분기 명령 <code>beq</code> (Z = 1, 같다) 와 <code>bne</code> (Z = 0) 를 쓴다. 자세한 순서는 <a href="part3.html">Part3 설명</a> 에 있다.</p>
 <ol>
 <li>ModelSim · Quartus 프로젝트에서 <code>rom.v</code> 를 빼고 <code>rom_gcd.v</code> 를 넣는다 (둘을 함께 넣으면 <code>module rom</code> 이 겹쳐 오류)</li>
 <li>gcd(12, 8) 의 결과 <strong>R0 = R1 = 4</strong>. Transcript 의 q · r 줄은 나눗셈용이라 무시하고, Wave 에 <code>/tb_proc/R1</code> 도 넣어 R0 · R1 을 본다</li>
@@ -185,6 +185,6 @@ add wave /tb_proc/dut/N
 </ul>
   </div>
 </div></main>
-<footer><div class="wrap"><a class="univ" href="https://www.mokwon.ac.kr/kr/" title="목원대학교 홈페이지"><img class="lg-l" src="/assets/logo.svg" alt="목원대학교" width="130" height="33"><img class="lg-d" src="/assets/logo-dark.svg" alt="" width="130" height="33"></a><span>© 2026 문상국</span><span>마지막 수정 2026-12-01</span></div></footer>
+<footer><div class="wrap"><a class="univ" href="https://www.mokwon.ac.kr/kr/" title="목원대학교 홈페이지"><img class="lg-l" src="/assets/logo.svg" alt="목원대학교" width="130" height="33"><img class="lg-d" src="/assets/logo-dark.svg" alt="" width="130" height="33"></a><span>© 2026 문상국</span><span>마지막 수정 2026-12-02</span></div></footer>
 </body>
 </html>
