@@ -5,6 +5,17 @@
  "i10": 5,
  "pubs": [
   {
+   "title": "A Zero-Jitter Hardware Scheduler for Multi-Channel ASCON-128 Encryption on FPGA: Time-Division Multiplexed Architecture with Integrated Anomaly Detection",
+   "authors": "YR Choi, S Moon",
+   "venue": "Human-centric Computing and Information Sciences 16, 70, 2026",
+   "year": "2026",
+   "cites": 0,
+   "url": "https://doi.org/10.22967/HCIS.2026.16.070",
+   "venue_full": "Human-centric Computing and Information Sciences, vol. 16, article no. 70, 2026",
+   "kind": "journal",
+   "match": 1.0
+  },
+  {
    "title": "Resource-Optimized Multi-Channel Welford Engine for Real-Time IIoT Anomaly Detection on FPGA",
    "authors": "S Moon",
    "venue": "Journal of KIIT 24 (9), 207-212, 2026",
