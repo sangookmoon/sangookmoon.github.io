@@ -362,6 +362,7 @@
   table.ha td { vertical-align:middle; } table.ha td.tg { font-size:12px; line-height:1.4; white-space:normal; } table.ha td.ud { font-size:11.5px; line-height:1.35; } table.ha td, table.ha th { padding:2px 4px; } table.ha tr.har { cursor:pointer; } table.ha tr.har:hover td { background:var(--tint); } table.ha tr.har.hl td { background:var(--tint); box-shadow:inset 0 2px 0 var(--acc), inset 0 -2px 0 var(--acc); }
   .dgb { display:inline-grid; grid-template-columns:repeat(10,11px); gap:1px; vertical-align:middle; } .dgb i { font-style:normal; font-size:8.5px; text-align:center; line-height:14px; height:14px; color:var(--ink); border-radius:2px; font-family:var(--f-mono); }
   .psm { display:inline-grid; grid-template-columns:repeat(3,9px); grid-auto-rows:9px; gap:1px; vertical-align:middle; padding:1px; background:var(--line); } .psm i { display:block; background:#fff; }
+  #netSvg rect.px { cursor:crosshair; touch-action:none; } #netSvg rect.px:hover { stroke:var(--acc); stroke-width:1.5; }
 </style>
 </head>
 <body>
@@ -693,7 +694,7 @@
     var yi=ys(NP), yh=ys(NH), yo=ys(10);
     // 그림 5×7 : 잉크 = 검정
     var cs=nar?9:14, gx=nar?4:12, gy=(top+bot)/2-3.5*cs;
-    for(var p=0;p<NP;p++) E(svg,'rect',{x:gx+(p%5)*cs,y:gy+Math.floor(p/5)*cs,width:cs,height:cs,fill:GX[p]?'#1A1A1A':'#FFFFFF',stroke:k.tick,'stroke-width':0.6});
+    for(var p=0;p<NP;p++) E(svg,'rect',{x:gx+(p%5)*cs,y:gy+Math.floor(p/5)*cs,width:cs,height:cs,fill:GX[p]?'#1A1A1A':'#FFFFFF',stroke:k.tick,'stroke-width':0.6,'class':'px','data-p':p});
     if(!nar) T(svg,k,gx+2.5*cs,gy-8,'그림',{anchor:'middle',fz:12,fill:k.muted});
     var heads= lin? [['입력 x',xi],['점수 s',xo]] : [['입력 x',xi],['은닉층 h',xh],['점수 s',xo]];
     heads.forEach(function(hd){ T(svg,k,hd[1],22,hd[0],{anchor:'middle',bold:true,fz:nar?12.5:14,fill:k.head}); });
@@ -718,8 +719,8 @@
     for(var o=0;o<10;o++){ var so=dsel.L==='do'&&dsel.i===o;
       nd(xo,yo[o],ro,{fill:o===best?k.lit:k.panel, sel:so, click:['do',o], aria:'숫자 '+o+' 점수', t:String(o), fz:nar?11:12.5});
       T(svg,k,xo+ro+6,yo[o]+4,fm(s[o],2)+(o===best?' ✓':''),{fz:nar?10.5:12,mono:true,bold:o===best,fill:o===best?k.acc:k.ink}); }
-    $('netCap').textContent = lin? '층 하나 (35 → 10). 선 굵기 : w × x, 바탕(0) 칸의 선은 그리지 않는다. 출력 동그라미를 누르면 W 의 그 줄이 빛난다.'
-      : '학습한 은닉층 (35 → 20 → 10). 선 굵기 : w × x 또는 w × h, 0 을 보탠 선은 그리지 않는다. 노란 은닉 : 켜짐, 옆 막대 : h. 동그라미를 누르면 들어오는 선이 빛난다.';
+    $('netCap').textContent = lin? '층 하나 (35 → 10). 선 굵기 : w × x, 바탕(0) 칸의 선은 그리지 않는다. 출력 동그라미를 누르면 W 의 그 줄이 빛난다. 왼쪽 그림 칸도 누르거나 긁어 그릴 수 있다.'
+      : '학습한 은닉층 (35 → 20 → 10). 선 굵기 : w × x 또는 w × h, 0 을 보탠 선은 그리지 않는다. 노란 은닉 : 켜짐, 옆 막대 : h. 동그라미를 누르면 들어오는 선이 빛난다. 왼쪽 그림 칸도 누르거나 긁어 그릴 수 있다.';
     $('netSub').textContent = '· '+(lin?'층 하나':'두 층 · ReLU 있음');
   }
   function wgrid(row,cap,tag){ var mx=Math.max.apply(null,row.map(Math.abs).concat([1e-9])), t='<table class="wg"><caption>'+cap+'</caption>';
@@ -851,7 +852,7 @@
     var cs=24, gx=28, gy=62;
     T(svg,k,gx+2.5*cs,30,'그림 x',{anchor:'middle',bold:true,fz:14,fill:k.head});
     for(p=0;p<NP;p++){ var r=Math.floor(p/5), q=p%5;
-      E(svg,'rect',{x:gx+q*cs,y:gy+r*cs,width:cs,height:cs,fill:GX[p]?'#1A1A1A':'#FFFFFF',stroke:k.tick,'stroke-width':0.6});
+      E(svg,'rect',{x:gx+q*cs,y:gy+r*cs,width:cs,height:cs,fill:GX[p]?'#1A1A1A':'#FFFFFF',stroke:k.tick,'stroke-width':0.6,'class':'px','data-p':p});
       if(r>=oy&&r<oy+5&&q>=ox&&q<ox+3){ j=(r-oy)*3+(q-ox); if((FONT[t][j]===1)!==(GX[p]===1)) E(svg,'circle',{cx:gx+q*cs+cs/2,cy:gy+r*cs+cs/2,r:4.5,fill:k.red}); } }
     E(svg,'rect',{x:gx+ox*cs-1.5,y:gy+oy*cs-1.5,width:3*cs+3,height:5*cs+3,rx:3,fill:'none',stroke:k.acc,'stroke-width':3});
     T(svg,k,gx+2.5*cs,gy+7*cs+18,'빨간 점 : 틀과 다른 칸',{anchor:'middle',fz:11.5,fill:k.muted});
@@ -981,6 +982,13 @@
     else if(t.hasAttribute('data-o')){ dsel={L:'do',i:+t.getAttribute('data-o')}; show(); }
     else { var d=+t.getAttribute('data-d'); GX=placeX(d,1,1); exi=-1; dsel={L:'do',i:d}; show(); } });
   $('matBody').addEventListener('keydown',function(ev){ var t=ev.target; if((C===8||C===10)&&t.classList&&(t.classList.contains('gr')||t.classList.contains('trw')||t.classList.contains('har'))&&(ev.key==='Enter'||ev.key===' ')){ ev.preventDefault(); t.click(); } });
+  // 그물 그림 왼쪽의 5×7 그림 칸도 아래 칸처럼 누르거나 긁어 그린다 (처음 칸이 바탕이면 칠하고, 잉크면 지운다)
+  (function(){ var sv=$('netSvg'), paint=null;
+    function pxAt(ev){ var el=document.elementFromPoint(ev.clientX,ev.clientY); return (el&&el.classList&&el.classList.contains('px')&&sv.contains(el))? el : null; }
+    sv.addEventListener('pointerdown',function(ev){ if(ev.button>0||!DGP()) return; var el=pxAt(ev); if(!el) return; ev.preventDefault();
+      var p=+el.getAttribute('data-p'); paint=1-GX[p]; GX[p]=paint; exi=-1; show(); try{ sv.setPointerCapture(ev.pointerId); }catch(e){} });
+    sv.addEventListener('pointermove',function(ev){ if(paint===null) return; var el=pxAt(ev); if(!el) return; var p=+el.getAttribute('data-p'); if(GX[p]!==paint){ GX[p]=paint; exi=-1; show(); } });
+    function up(){ paint=null; } sv.addEventListener('pointerup',up); sv.addEventListener('pointercancel',up); sv.addEventListener('lostpointercapture',up); })();
   $('netSvg').addEventListener('click',function(ev){ var t=ev.target.closest&&ev.target.closest('.nd'); if(t) pick(t); });
   $('netSvg').addEventListener('keydown',function(ev){ var t=ev.target; if(t.classList&&t.classList.contains('nd')&&(ev.key==='Enter'||ev.key===' ')){ ev.preventDefault(); pick(t); } });
   document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('button.ib'); if(!b) return; var t=$(b.dataset.for); if(t){ t.click(); if(window.innerWidth<=900){ $('netPanel').scrollIntoView({block:'start',behavior:'smooth'}); } } });
