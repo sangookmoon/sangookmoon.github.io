@@ -761,7 +761,7 @@
   function dgMsg(){ if(C===10||C===11){ $('msg').innerHTML=tmplMsg(); return; } var c=dcalc(), m;
     if(C===9){ var a=argmax(c.sl), b=argmax(c.s); m='층 하나 → <b>'+a+'</b>, 은닉층 → <b>'+b+'</b>.'; }
     else { var t=top2(c.s); m='답 : <b>'+t[0][1]+'</b> (점수 '+fm(t[0][0],2)+') · 다음 '+t[1][1]+' ('+fm(t[1][0],2)+').'; }
-    if(exi>=0) m+=' 이 그림은 숫자 '+EX[exi].d+' : '+EX[exi].w+'.'; if(C===8&&hubNote()) m+='<br>'+hubNote()+'.';
+    if(exi>=0){ m+=' 이 그림은 숫자 '+EX[exi].d+' : '+EX[exi].w+'.'; var aa=useLin()? argmax(c.sl) : argmax(c.s); if(aa!==EX[exi].d) m+=' 원래 숫자 '+EX[exi].d+' 의 점수가 왜 졌는지 보려면 출력 동그라미 '+EX[exi].d+' 을 누른다.'; } if(C===8&&hubNote()) m+='<br>'+hubNote()+'.';
     $('msg').innerHTML=m; }
 
   // ---------- 7쪽 숫자 하나가 인식되는 과정 · 8쪽 0~9 한눈에
@@ -1038,7 +1038,7 @@
   [['bMvL',-1,0],['bMvR',1,0],['bMvU',0,-1],['bMvD',0,1]].forEach(function(m){ $(m[0]).onclick=function(){ var nx=moved(m[1],m[2]); if(nx){ GX=nx; exi=-1; followAns(); show(); } }; });
   $('bClr').onclick=function(){ GX=GX.map(function(){ return 0; }); exi=-1; followAns(); show(); };
   $('bNL').onclick=function(){ dnet='lin'; if(dsel.L==='dh') dsel={L:'do',i:argmax(dcalc().sl)}; show(); }; $('bNH').onclick=function(){ dnet='hid'; show(); };
-  EX.forEach(function(e,i){ $('bE'+i).onclick=function(){ GX=placeX(e.d,e.ox,e.oy); if(e.k>=0) GX[e.k]=1-GX[e.k]; exi=i; dsel={L:'do',i:e.d}; show(); }; });
+  EX.forEach(function(e,i){ $('bE'+i).onclick=function(){ GX=placeX(e.d,e.ox,e.oy); if(e.k>=0) GX[e.k]=1-GX[e.k]; exi=i; dsel={L:'do',i:e.d}; followAns(); show(); }; });
   window.__hl={calc:calc, set:function(x){ X=x.slice(); show(); }, Wc:Wc, Bc:Bc};
   var h0=parseInt((location.hash||'#1').slice(1)); setChapter(isNaN(h0)?1:h0);
 })();
