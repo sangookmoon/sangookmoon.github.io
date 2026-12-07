@@ -677,6 +677,8 @@
   function moved(dx,dy){ var nx=[]; for(var p=0;p<NP;p++) nx.push(0);
     for(p=0;p<NP;p++) if(GX[p]){ var r=Math.floor(p/5)+dy, q=p%5+dx; if(r<0||r>6||q<0||q>4) return null; nx[r*5+q]=1; } return nx; }
   function dcalc(){ var z=mv(DW1,GX,DB1).map(r2z), h=z.map(function(v){ return Math.max(v,0); }); return {z:z,h:h,s:mv(DW2,h,DB2),sl:mv(DWn,GX,DBn)}; }
+  // 그림을 바꾸면 고른 출력 동그라미(빨간 테두리)도 새 답으로 옮긴다. 은닉을 골라 둔 때는 그대로 둔다
+  function followAns(){ if(GX&&dsel&&dsel.L==='do'){ var c=dcalc(); dsel={L:'do',i: useLin()? argmax(c.sl) : argmax(c.s)}; } }
   function useLin(){ return C===9 && dnet==='lin'; }
   function top2(s){ var a=s.map(function(v,i){ return [v,i]; }).sort(function(p,q){ return q[0]-p[0]; }); return a; }
   function setOn(id,o){ $(id).classList.toggle('on',o); $(id).setAttribute('aria-pressed',o?'true':'false'); }
@@ -986,8 +988,8 @@
   (function(){ var sv=$('netSvg'), paint=null;
     function pxAt(ev){ var el=document.elementFromPoint(ev.clientX,ev.clientY); return (el&&el.classList&&el.classList.contains('px')&&sv.contains(el))? el : null; }
     sv.addEventListener('pointerdown',function(ev){ if(ev.button>0||!DGP()) return; var el=pxAt(ev); if(!el) return; ev.preventDefault();
-      var p=+el.getAttribute('data-p'); paint=1-GX[p]; GX[p]=paint; exi=-1; show(); try{ sv.setPointerCapture(ev.pointerId); }catch(e){} });
-    sv.addEventListener('pointermove',function(ev){ if(paint===null) return; var el=pxAt(ev); if(!el) return; var p=+el.getAttribute('data-p'); if(GX[p]!==paint){ GX[p]=paint; exi=-1; show(); } });
+      var p=+el.getAttribute('data-p'); paint=1-GX[p]; GX[p]=paint; exi=-1; followAns(); show(); try{ sv.setPointerCapture(ev.pointerId); }catch(e){} });
+    sv.addEventListener('pointermove',function(ev){ if(paint===null) return; var el=pxAt(ev); if(!el) return; var p=+el.getAttribute('data-p'); if(GX[p]!==paint){ GX[p]=paint; exi=-1; followAns(); show(); } });
     function up(){ paint=null; } sv.addEventListener('pointerup',up); sv.addEventListener('pointercancel',up); sv.addEventListener('lostpointercapture',up); })();
   $('netSvg').addEventListener('click',function(ev){ var t=ev.target.closest&&ev.target.closest('.nd'); if(t) pick(t); });
   $('netSvg').addEventListener('keydown',function(ev){ var t=ev.target; if(t.classList&&t.classList.contains('nd')&&(ev.key==='Enter'||ev.key===' ')){ ev.preventDefault(); pick(t); } });
@@ -999,18 +1001,18 @@
   if(window.matchMedia){ var mq=window.matchMedia('(prefers-color-scheme: dark)'); if(mq.addEventListener) mq.addEventListener('change',show); }
   var rz=null; window.addEventListener('resize',function(){ navShort(); clearTimeout(rz); rz=setTimeout(show,120); });
   (function(){ var g=$('dgrid'); for(var p=0;p<NP;p++){ var bt=document.createElement('button'); bt.type='button'; bt.setAttribute('aria-label','x'+(p+1)+' 칸'); bt.dataset.p=p; g.appendChild(bt); }
-    g.addEventListener('click',function(ev){ if(drawn) return; var bt=ev.target.closest&&ev.target.closest('button'); if(!bt) return; var p=+bt.dataset.p; GX[p]=1-GX[p]; exi=-1; show(); });
+    g.addEventListener('click',function(ev){ if(drawn) return; var bt=ev.target.closest&&ev.target.closest('button'); if(!bt) return; var p=+bt.dataset.p; GX[p]=1-GX[p]; exi=-1; followAns(); show(); });
     // 마우스 · 손가락으로 긁어 그리기 : 처음 누른 칸이 바탕이면 칠하고, 잉크면 지운다. 끄는 동안 지나간 칸을 모두 같은 값으로
     var paint=null, drawn=false;
     function cellAt(ev){ var el=document.elementFromPoint(ev.clientX,ev.clientY); el=el&&el.closest&&el.closest('button'); return el&&g.contains(el)? el : null; }
     g.addEventListener('pointerdown',function(ev){ if(ev.button>0) return; var bt=cellAt(ev); if(!bt) return; ev.preventDefault();
-      var p=+bt.dataset.p; paint=1-GX[p]; GX[p]=paint; exi=-1; drawn=true; show(); try{ g.setPointerCapture(ev.pointerId); }catch(e){} });
-    g.addEventListener('pointermove',function(ev){ if(paint===null) return; var bt=cellAt(ev); if(!bt) return; var p=+bt.dataset.p; if(GX[p]!==paint){ GX[p]=paint; exi=-1; show(); } });
+      var p=+bt.dataset.p; paint=1-GX[p]; GX[p]=paint; exi=-1; drawn=true; followAns(); show(); try{ g.setPointerCapture(ev.pointerId); }catch(e){} });
+    g.addEventListener('pointermove',function(ev){ if(paint===null) return; var bt=cellAt(ev); if(!bt) return; var p=+bt.dataset.p; if(GX[p]!==paint){ GX[p]=paint; exi=-1; followAns(); show(); } });
     function up(){ if(paint===null) return; paint=null; setTimeout(function(){ drawn=false; },0); }
     g.addEventListener('pointerup',up); g.addEventListener('pointercancel',up); g.addEventListener('lostpointercapture',up); })();
   for(var d0=0;d0<10;d0++) (function(d){ $('bD'+d).onclick=function(){ GX=placeX(d,1,1); exi=-1; tsel=null; dsel= dsel.L==='do'? {L:'do',i:d} : dsel; show(); }; })(d0);
-  [['bMvL',-1,0],['bMvR',1,0],['bMvU',0,-1],['bMvD',0,1]].forEach(function(m){ $(m[0]).onclick=function(){ var nx=moved(m[1],m[2]); if(nx){ GX=nx; exi=-1; show(); } }; });
-  $('bClr').onclick=function(){ GX=GX.map(function(){ return 0; }); exi=-1; show(); };
+  [['bMvL',-1,0],['bMvR',1,0],['bMvU',0,-1],['bMvD',0,1]].forEach(function(m){ $(m[0]).onclick=function(){ var nx=moved(m[1],m[2]); if(nx){ GX=nx; exi=-1; followAns(); show(); } }; });
+  $('bClr').onclick=function(){ GX=GX.map(function(){ return 0; }); exi=-1; followAns(); show(); };
   $('bNL').onclick=function(){ dnet='lin'; if(dsel.L==='dh') dsel={L:'do',i:argmax(dcalc().sl)}; show(); }; $('bNH').onclick=function(){ dnet='hid'; show(); };
   EX.forEach(function(e,i){ $('bE'+i).onclick=function(){ GX=placeX(e.d,e.ox,e.oy); if(e.k>=0) GX[e.k]=1-GX[e.k]; exi=i; dsel={L:'do',i:e.d}; show(); }; });
   window.__hl={calc:calc, set:function(x){ X=x.slice(); show(); }, Wc:Wc, Bc:Bc};
