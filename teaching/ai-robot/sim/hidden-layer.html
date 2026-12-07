@@ -1037,7 +1037,7 @@
   for(var d0=0;d0<10;d0++) (function(d){ $('bD'+d).onclick=function(){ GX=placeX(d,1,1); exi=-1; tsel=null; dsel= dsel.L==='do'? {L:'do',i:d} : dsel; show(); }; })(d0);
   [['bMvL',-1,0],['bMvR',1,0],['bMvU',0,-1],['bMvD',0,1]].forEach(function(m){ $(m[0]).onclick=function(){ var nx=moved(m[1],m[2]); if(nx){ GX=nx; exi=-1; followAns(); show(); } }; });
   $('bClr').onclick=function(){ GX=GX.map(function(){ return 0; }); exi=-1; followAns(); show(); };
-  $('bNL').onclick=function(){ dnet='lin'; if(dsel.L==='dh') dsel={L:'do',i:argmax(dcalc().sl)}; show(); }; $('bNH').onclick=function(){ dnet='hid'; show(); };
+  $('bNL').onclick=function(){ dnet='lin'; if(dsel.L==='dh') dsel={L:'do',i:0}; followAns(); show(); }; $('bNH').onclick=function(){ dnet='hid'; followAns(); show(); };   // 보기를 바꾸면 고른 출력도 그 그물의 답으로
   EX.forEach(function(e,i){ $('bE'+i).onclick=function(){ GX=placeX(e.d,e.ox,e.oy); if(e.k>=0) GX[e.k]=1-GX[e.k]; exi=i; dsel={L:'do',i:e.d}; followAns(); show(); }; });
   window.__hl={calc:calc, set:function(x){ X=x.slice(); show(); }, Wc:Wc, Bc:Bc};
   var h0=parseInt((location.hash||'#1').slice(1)); setChapter(isNaN(h0)?1:h0);
