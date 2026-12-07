@@ -21,11 +21,11 @@
    "file": "hidden-layer.html",
    "title": "은닉층 시뮬레이터",
    "week": "12주차",
-   "desc": "2×2 그림 하나로 고양이 · 조이스틱 · 자동차 점수를 내며, 층 하나의 W · x + b 에서 은닉층 · ReLU · 출력층까지 차례로 계산합니다. 선 굵기는 그림이 점수에 보탠 값(w × x)이고, ReLU 를 끄면 두 층이 W 하나로 합쳐지는 것을 숫자로 확인합니다. 이어서 5×7 칸의 0~9 가 학습한 은닉층(35 → 20 → 10)을 거쳐 인식되는 과정을 픽셀 단위로 따라갑니다. 은닉마다 잉크 칸의 가중치를 칠한 작은 그림으로 켜지고 꺼지는 까닭을 보고, 0~9 를 한눈에 견줍니다. 숫자의 자리를 옮기며 은닉층과 층 하나도 견줍니다. 자리가 바뀌면 층 하나는 틀리고 은닉층은 맞히는 까닭을 W 한 줄의 모양으로 봅니다. 쪽마다 파이썬 · Octave 코드가 있습니다.",
+   "desc": "2×2 그림 하나로 고양이 · 조이스틱 · 자동차 점수를 내며, 층 하나의 W · x + b 에서 은닉층 · ReLU · 출력층까지 차례로 계산합니다. 선 굵기는 그림이 점수에 보탠 값(w × x)이고, ReLU 를 끄면 두 층이 W 하나로 합쳐지는 것을 숫자로 확인합니다. 이어서 5×7 칸의 0~9 가 학습한 은닉층(35 → 20 → 10)을 거쳐 인식되는 과정을 픽셀 단위로 따라갑니다. 은닉마다 잉크 칸의 가중치를 칠한 작은 그림으로 켜지고 꺼지는 까닭을 보고, 0~9 를 한눈에 견줍니다. 숫자의 자리를 옮기며 은닉층과 층 하나를 견주고, 같은 틀(필터)을 9자리로 밀어 가는 합성곱으로 CNN 의 첫걸음을 내딛습니다. 끝으로 세 방법이 같은 숫자를 고르는 모습을 움직이는 그림으로 정리합니다. 자리가 바뀌면 층 하나는 틀리고 은닉층은 맞히는 까닭을 W 한 줄의 모양으로 봅니다. 쪽마다 파이썬 · Octave 코드가 있습니다.",
    "added": "2026-12-02",
    "title_en": "Hidden Layer Simulator",
    "week_en": "Week 12",
-   "desc_en": "Score a 2×2 image as cat, joystick, or car, starting from a single W·x + b layer and moving on to a hidden layer, ReLU, and the output layer. Line widths show each pixel's contribution (w × x), and turning ReLU off collapses two layers into one W. Then follow, pixel by pixel, how each digit 0–9 on a 5×7 grid is recognized by a trained hidden layer (35 → 20 → 10): each hidden unit is drawn as a small picture of its weights on the inked cells, and all ten digits are compared side by side. Shift digits around to compare the hidden layer with a single layer, and see from the shape of each W row why the single layer fails when a digit moves. Python and Octave code on every page.",
+   "desc_en": "Score a 2×2 image as cat, joystick, or car, starting from a single W·x + b layer and moving on to a hidden layer, ReLU, and the output layer. Line widths show each pixel's contribution (w × x), and turning ReLU off collapses two layers into one W. Then follow, pixel by pixel, how each digit 0–9 on a 5×7 grid is recognized by a trained hidden layer (35 → 20 → 10): each hidden unit is drawn as a small picture of its weights on the inked cells, and all ten digits are compared side by side. Shift digits around to compare the hidden layer with a single layer and with sliding the same template (filter) over every position, the first step toward a CNN, and finish with an animated side-by-side of all three, and see from the shape of each W row why the single layer fails when a digit moves. Python and Octave code on every page.",
    "status": "수정 중",
    "status_en": "Being revised"
   },
