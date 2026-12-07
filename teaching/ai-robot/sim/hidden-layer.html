@@ -367,6 +367,7 @@
   .mtabs { display:flex; gap:0; margin:0 0 10px; border-bottom:2px solid var(--line); } button.mtab { min-height:0; padding:6px 14px; border:1px solid var(--line); border-bottom:0; border-radius:8px 8px 0 0; margin-right:-1px; font-size:14px; background:var(--soft); color:var(--muted); }
   button.mtab.on { background:var(--panel); color:var(--acc); font-weight:700; border-color:var(--acc); position:relative; top:2px; border-bottom:2px solid var(--panel); }
   .halg { margin-top:8px; padding:8px 10px; background:var(--soft); border-radius:8px; font-size:13px; line-height:1.6; } .halg .lgr { display:flex; align-items:center; gap:6px; margin:5px 0; flex-wrap:wrap; } .halg .lgr .psm { transform:scale(1.4); margin:0 6px; }
+  .hubn { display:flex; gap:10px; align-items:center; margin:0 0 8px; padding:6px 10px; border:1px solid var(--acc); border-radius:8px; background:var(--tint); font-size:13.5px; line-height:1.5; }
 </style>
 </head>
 <body>
@@ -760,7 +761,7 @@
   function dgMsg(){ if(C===10||C===11){ $('msg').innerHTML=tmplMsg(); return; } var c=dcalc(), m;
     if(C===9){ var a=argmax(c.sl), b=argmax(c.s); m='층 하나 → <b>'+a+'</b>, 은닉층 → <b>'+b+'</b>.'; }
     else { var t=top2(c.s); m='답 : <b>'+t[0][1]+'</b> (점수 '+fm(t[0][0],2)+') · 다음 '+t[1][1]+' ('+fm(t[1][0],2)+').'; }
-    if(exi>=0) m+=' 이 그림은 숫자 '+EX[exi].d+' : '+EX[exi].w+'.';
+    if(exi>=0) m+=' 이 그림은 숫자 '+EX[exi].d+' : '+EX[exi].w+'.'; if(C===8&&hubNote()) m+='<br>'+hubNote()+'.';
     $('msg').innerHTML=m; }
 
   // ---------- 7쪽 숫자 하나가 인식되는 과정 · 8쪽 0~9 한눈에
@@ -800,7 +801,10 @@
     for(var o=0;o<10;o++){ var v2=c.s[o], z0=Math.round(-lo/(hi-lo)*150), w2=Math.round(Math.abs(v2)/(hi-lo)*150);
       h+='<tr class="'+(o===d?'hl':'')+'"><th><button type="button" class="dsb'+(o===best?' on':'')+'" data-o="'+o+'">'+o+'</button></th><td><span class="sbw"><span class="sbz" style="left:'+z0+'px"></span><span class="bar '+(v2<0?'neg':'pos')+'" style="position:absolute;margin:0;top:3px;left:'+(v2<0?z0-w2:z0)+'px;width:'+Math.max(1,w2)+'px"></span></span></td><td class="n">'+fx(v2,2)+(o===best?' ✓':'')+'</td></tr>'; }
     return h+'</table></div>'; }
-  var HA=null;
+  var HA=null, HUB=null;   // HUB : 줄을 눌러 불러온 그림 {j,d,ox,oy,h}
+  function placeName(ox,oy){ return (ox===1&&oy===1)? '가운데' : ['위','세로 가운데','아래'][oy]+' · '+['왼쪽','가로 가운데','오른쪽'][ox]; }
+  function hubNote(){ if(!HUB) return ''; var x=placeX(HUB.d,HUB.ox,HUB.oy); if(!x.every(function(v,i){ return v===GX[i]; })) return '';
+    return '은닉 '+(HUB.j+1)+' · 가장 크게 켜는 그림 : 숫자 <b>'+HUB.d+'</b>, <b>'+placeName(HUB.ox,HUB.oy)+'</b> 자리 · 90장 가운데 h 가 가장 큼, h '+fm(HUB.h,2); }
   function hAnalysis(){ if(HA) return HA; var imgs=[], d, oy, ox, j;
     for(d=0;d<10;d++) for(oy=0;oy<3;oy++) for(ox=0;ox<3;ox++) imgs.push({d:d,ox:ox,oy:oy,h:hOf(placeX(d,ox,oy))});
     var XN=['왼쪽','가로 가운데','오른쪽'], YN=['위','세로 가운데','아래'];
@@ -819,7 +823,7 @@
     return HA; }
   function haTable(){ var A=hAnalysis(), ones=[], p, j, t;
     for(p=0;p<NP;p++) ones.push(1);
-    t='<div class="pst">은닉 20개 특징 분석 · 깨끗한 그림 90장(숫자 10 × 자리 9)에서 셈</div><div class="cntw"><table class="ctb ha"><tr><th>은닉</th><th>W1</th><th>켜진<br>장</th><th>숫자 0~9 별</th><th>숫자를 놓은<br>자리 9곳</th><th>점수<br>올림 · 깎음</th><th>켜지는 경향</th></tr>';
+    t='<div class="pst">은닉 20개 특징 분석 · 깨끗한 그림 90장(숫자 10 × 자리 9)에서 셈</div>'+(hubNote()? '<div class="hubn">'+tile(null,GX,{cls:'mid'})+'<span>지금 왼쪽 아래 칸에 불러온 그림<br>'+hubNote()+'</span></div>' : '<div class="cl" style="margin:0 0 6px">줄을 누르면 그 은닉을 가장 크게 켜는 그림을 왼쪽 아래 칸에 불러온다.</div>')+'<div class="cntw"><table class="ctb ha"><tr><th>은닉</th><th>W1</th><th>켜진<br>장</th><th>숫자 0~9 별</th><th>숫자를 놓은<br>자리 9곳</th><th>점수<br>올림 · 깎음</th><th>켜지는 경향</th></tr>';
     for(j=0;j<NH;j++){ var a=A[j], dg='<span class="dgb">', ps='<span class="psm">', q;
       for(q=0;q<10;q++) dg+='<i style="background:rgba(235,170,0,'+(0.08+0.92*a.dg[q]/9).toFixed(2)+')" title="숫자 '+q+' : 9자리 가운데 '+a.dg[q]+'">'+q+'</i>';
       for(q=0;q<9;q++) ps+='<i style="background:rgba(235,170,0,'+(0.08+0.92*a.ps[q]/10).toFixed(2)+')" title="가로 '+(q%3)+' · 세로 '+Math.floor(q/3)+' : 숫자 10개 가운데 '+a.ps[q]+'"></i>';
@@ -997,7 +1001,7 @@
       var p=+el.getAttribute('data-p'); paint=1-GX[p]; GX[p]=paint; exi=-1; followAns(); show(); try{ mb.setPointerCapture(ev.pointerId); }catch(e){} });
     mb.addEventListener('pointermove',function(ev){ if(paint===null) return; var el=at(ev); if(!el) return; var p=+el.getAttribute('data-p'); if(GX[p]!==paint){ GX[p]=paint; exi=-1; followAns(); show(); } });
     function up(){ paint=null; } mb.addEventListener('pointerup',up); mb.addEventListener('pointercancel',up); mb.addEventListener('lostpointercapture',up); })();
-  $('matBody').addEventListener('click',function(ev){ if(C!==7&&C!==8&&C!==10) return; var tb=ev.target.closest&&ev.target.closest('.mtab'); if(tb&&C===8){ galTab=tb.getAttribute('data-tab'); show(); var nt=$(galTab==='ha'?'tabHa':'tabGal'); if(nt) nt.focus(); return; } var hu=ev.target.closest&&ev.target.closest('[data-hu]'); if(hu&&C===8){ var a=hAnalysis()[+hu.getAttribute('data-hu')].best; GX=placeX(a.d,a.ox,a.oy); exi=-1; dsel={L:'dh',i:+hu.getAttribute('data-hu')}; show(); return; }
+  $('matBody').addEventListener('click',function(ev){ if(C!==7&&C!==8&&C!==10) return; var tb=ev.target.closest&&ev.target.closest('.mtab'); if(tb&&C===8){ galTab=tb.getAttribute('data-tab'); show(); var nt=$(galTab==='ha'?'tabHa':'tabGal'); if(nt) nt.focus(); return; } var hu=ev.target.closest&&ev.target.closest('[data-hu]'); if(hu&&C===8){ var a=hAnalysis()[+hu.getAttribute('data-hu')].best; HUB={j:+hu.getAttribute('data-hu'),d:a.d,ox:a.ox,oy:a.oy,h:a.h[+hu.getAttribute('data-hu')]}; GX=placeX(a.d,a.ox,a.oy); exi=-1; dsel={L:'dh',i:+hu.getAttribute('data-hu')}; show(); return; }
     var t=ev.target.closest&&ev.target.closest('[data-h],[data-d],[data-o],[data-t]'); if(!t) return;
     if(t.hasAttribute('data-t')){ tsel=+t.getAttribute('data-t'); fpos=-1; show(); return; }
     if(t.hasAttribute('data-h')){ dsel={L:'dh',i:+t.getAttribute('data-h')}; show(); }
