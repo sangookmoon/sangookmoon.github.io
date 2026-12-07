@@ -683,7 +683,7 @@
     for(p=0;p<NP;p++) if(GX[p]){ var r=Math.floor(p/5)+dy, q=p%5+dx; if(r<0||r>6||q<0||q>4) return null; nx[r*5+q]=1; } return nx; }
   function dcalc(){ var z=mv(DW1,GX,DB1).map(r2z), h=z.map(function(v){ return Math.max(v,0); }); return {z:z,h:h,s:mv(DW2,h,DB2),sl:mv(DWn,GX,DBn)}; }
   // 그림을 바꾸면 고른 출력 동그라미(빨간 테두리)도 새 답으로 옮긴다. 은닉을 골라 둔 때는 그대로 둔다
-  function followAns(){ if(GX&&dsel&&dsel.L==='do'){ var c=dcalc(); dsel={L:'do',i: useLin()? argmax(c.sl) : argmax(c.s)}; } }
+  function followAns(){ tsel=null; if(GX&&dsel&&dsel.L==='do'){ var c=dcalc(); dsel={L:'do',i: useLin()? argmax(c.sl) : argmax(c.s)}; } }
   function useLin(){ return C===9 && dnet==='lin'; }
   function top2(s){ var a=s.map(function(v,i){ return [v,i]; }).sort(function(p,q){ return q[0]-p[0]; }); return a; }
   function setOn(id,o){ $(id).classList.toggle('on',o); $(id).setAttribute('aria-pressed',o?'true':'false'); }
@@ -872,7 +872,7 @@
     T(svg,k,gx+2.5*cs,30,'그림 x',{anchor:'middle',bold:true,fz:14,fill:k.head});
     for(p=0;p<NP;p++){ var r=Math.floor(p/5), q=p%5;
       E(svg,'rect',{x:gx+q*cs,y:gy+r*cs,width:cs,height:cs,fill:GX[p]?'#1A1A1A':'#FFFFFF',stroke:k.tick,'stroke-width':0.6,'class':'px','data-p':p});
-      if(r>=oy&&r<oy+5&&q>=ox&&q<ox+3){ j=(r-oy)*3+(q-ox); if((FONT[t][j]===1)!==(GX[p]===1)) E(svg,'circle',{cx:gx+q*cs+cs/2,cy:gy+r*cs+cs/2,r:4.5,fill:k.red}); } }
+      if(r>=oy&&r<oy+5&&q>=ox&&q<ox+3){ j=(r-oy)*3+(q-ox); if((FONT[t][j]===1)!==(GX[p]===1)) E(svg,'circle',{cx:gx+q*cs+cs/2,cy:gy+r*cs+cs/2,r:4.5,fill:k.red,'pointer-events':'none'}); } }
     E(svg,'rect',{x:gx+ox*cs-1.5,y:gy+oy*cs-1.5,width:3*cs+3,height:5*cs+3,rx:3,fill:'none',stroke:k.acc,'stroke-width':3});
     T(svg,k,gx+2.5*cs,gy+7*cs+18,'빨간 점 : 틀과 다른 칸',{anchor:'middle',fz:11.5,fill:k.muted});
     var fx0=200, fy0=74, fc=22;
@@ -1034,7 +1034,7 @@
     g.addEventListener('pointermove',function(ev){ if(paint===null) return; var bt=cellAt(ev); if(!bt) return; var p=+bt.dataset.p; if(GX[p]!==paint){ GX[p]=paint; exi=-1; followAns(); show(); } });
     function up(){ if(paint===null) return; paint=null; setTimeout(function(){ drawn=false; },0); }
     g.addEventListener('pointerup',up); g.addEventListener('pointercancel',up); g.addEventListener('lostpointercapture',up); })();
-  for(var d0=0;d0<10;d0++) (function(d){ $('bD'+d).onclick=function(){ GX=placeX(d,1,1); exi=-1; tsel=null; dsel= dsel.L==='do'? {L:'do',i:d} : dsel; show(); }; })(d0);
+  for(var d0=0;d0<10;d0++) (function(d){ $('bD'+d).onclick=function(){ GX=placeX(d,1,1); exi=-1; tsel=null; dsel= dsel.L==='do'? {L:'do',i:d} : dsel; followAns(); show(); }; })(d0);
   [['bMvL',-1,0],['bMvR',1,0],['bMvU',0,-1],['bMvD',0,1]].forEach(function(m){ $(m[0]).onclick=function(){ var nx=moved(m[1],m[2]); if(nx){ GX=nx; exi=-1; followAns(); show(); } }; });
   $('bClr').onclick=function(){ GX=GX.map(function(){ return 0; }); exi=-1; followAns(); show(); };
   $('bNL').onclick=function(){ dnet='lin'; if(dsel.L==='dh') dsel={L:'do',i:0}; followAns(); show(); }; $('bNH').onclick=function(){ dnet='hid'; followAns(); show(); };   // 보기를 바꾸면 고른 출력도 그 그물의 답으로
