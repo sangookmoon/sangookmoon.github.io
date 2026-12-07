@@ -368,6 +368,8 @@
   button.mtab.on { background:var(--panel); color:var(--acc); font-weight:700; border-color:var(--acc); position:relative; top:2px; border-bottom:2px solid var(--panel); }
   .halg { margin-top:8px; padding:8px 10px; background:var(--soft); border-radius:8px; font-size:13px; line-height:1.6; } .halg .lgr { display:flex; align-items:center; gap:6px; margin:5px 0; flex-wrap:wrap; } .halg .lgr .psm { transform:scale(1.4); margin:0 6px; }
   .hubn { display:flex; gap:10px; align-items:center; margin:0 0 8px; padding:6px 10px; border:1px solid var(--acc); border-radius:8px; background:var(--tint); font-size:13.5px; line-height:1.5; }
+  a.pgref { color:var(--link); font-weight:700; text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px; } a.pgref:hover { text-decoration-style:solid; }
+  button.pgback { min-height:0; padding:3px 10px; margin-left:8px; font-size:13px; border-color:var(--link); color:var(--link); background:var(--panel); }
 </style>
 </head>
 <body>
@@ -382,7 +384,7 @@
   <div class="cols">
   <div class="col">
     <div class="story o0" id="story">
-      <div class="nav"><span class="chap" id="chap">1 / 9</span><span class="dots" id="dots"></span><span style="margin-left:auto"></span><button id="prev">◀ 앞</button><button id="next">다음 ▶</button></div>
+      <div class="nav"><span class="chap" id="chap">1 / 9</span><span class="dots" id="dots"></span><button type="button" id="pgBack" class="pgback hide"></button><span style="margin-left:auto"></span><button id="prev">◀ 앞</button><button id="next">다음 ▶</button></div>
       <div class="qzbar hide" id="qzBar"></div>
       <h2 id="sTitle"></h2>
       <div id="qzBox"></div>
@@ -926,6 +928,15 @@
     for(i=0;i<VARG.length;i++){ var vx=putG(VARG[i].g,1,1); if(vx.every(function(v,j2){ return v===GX[j2]; })) m+=' 이 그림은 「'+VARG[i].n+'」, 글꼴과 다르게 쓴 숫자 '+VARG[i].d+' 이다.'; }
     return m; }
 
+  // ---------- 본문의 「N쪽」 참조를 그 쪽으로 가는 링크로, 「↩ N쪽으로 돌아가기」 단추로 돌아온다 (브라우저 뒤로 가기도 된다)
+  var PGB=[];
+  function linkPages(h){ return h.split(/(<pre[\s\S]*?<\/pre>)/).map(function(part){ if(part.indexOf('<pre')===0) return part;
+      return part.replace(/(\d{1,2})((?:\s*[·~]\s*\d{1,2})*)쪽/g,function(m0,a,rest){ var nums=[a].concat((rest.match(/\d{1,2}/g)||[])), seps=rest.split(/\d{1,2}/);
+        if(nums.some(function(n){ return +n<1||+n>CH.length; })) return m0;
+        var out=''; nums.forEach(function(n,i){ out+=(i? seps[i-1]||'' : '')+'<a href="#'+n+'" class="pgref" data-pg="'+n+'">'+n+(i===nums.length-1?'쪽':'')+'</a>'; }); return out; }); }).join(''); }
+  document.addEventListener('click',function(ev){ var a=ev.target.closest&&ev.target.closest('a.pgref'); if(!a) return; ev.preventDefault(); var n=+a.getAttribute('data-pg'); if(n===C) return;
+    PGB.push(C); try{ history.pushState(null,'','#'+n); }catch(e){} setChapter(n); window.scrollTo(0,0); });
+  window.addEventListener('popstate',function(){ var n=parseInt((location.hash||'#1').slice(1)); if(!isNaN(n)&&n!==C){ if(PGB.length&&PGB[PGB.length-1]===n) PGB.pop(); setChapter(n); } });
   var QZ={on:false,V:null}; function qzRender(){}   // 평가 모드는 공개판에 넣지 않는다 (평가판은 시놀로지에 따로)
   // ---------- 메시지
   function msg(){ if(DGP()){ dgMsg(); return; } var c=calc(), m='';
@@ -960,7 +971,8 @@
   var DEF={1:{L:'o',i:1},2:{L:'h',i:0},3:null,4:{L:'o',i:1},5:null,6:null,7:null,8:null,9:null,10:null,11:null,12:null,13:null};
   function setChapter(k){ k=Math.max(1,Math.min(CH.length,k)); C=k; var c=CH[C-1];
     $('chap').textContent=C+' / '+CH.length; $('sTitle').textContent=c.t;
-    $('sBody').innerHTML=c.b.replace(/「([^」]+)」/g,function(m0,l){ var id=IB[l]; return id? '<button type="button" class="ib" data-for="'+id+'">'+l+'</button>' : m0; });
+    $('sBody').innerHTML=linkPages(c.b.replace(/「([^」]+)」/g,function(m0,l){ var id=IB[l]; return id? '<button type="button" class="ib" data-for="'+id+'">'+l+'</button>' : m0; }));
+    if(PGB.length&&PGB[PGB.length-1]===C) PGB.pop(); var pb=$('pgBack'); pb.classList.toggle('hide',!PGB.length); if(PGB.length) pb.textContent='↩ '+PGB[PGB.length-1]+'쪽으로 돌아가기';
     var dots=$('dots'); dots.innerHTML=''; for(var i=0;i<CH.length;i++){ var d=document.createElement('button'); d.className='dot'+(i<C?' on':''); d.title=(i+1)+'쪽 : '+CH[i].t; d.setAttribute('aria-label',(i+1)+'쪽'); d.dataset.k=i+1; d.addEventListener('click',function(){ setChapter(+this.dataset.k); }); dots.appendChild(d); }
     $('prev').disabled=$('prev2').disabled=C===1; $('next').disabled=$('next2').disabled=C===CH.length;
     sel=DEF[C]? {L:DEF[C].L,i:DEF[C].i} : null; relu=true; merged=false;
@@ -977,6 +989,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.lt'),function(b){ var on=b.dataset.l===LANG; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); }); }
   document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('.lt'); if(!b) return; LANG=b.dataset.l; try{ localStorage.setItem('simLang',LANG); }catch(e){} applyLang(); });
   // ---------- 단추
+  $('pgBack').onclick=function(){ if(!PGB.length) return; var n=PGB.pop(); try{ history.pushState(null,'','#'+n); }catch(e){} setChapter(n); };
   $('prev').onclick=$('prev2').onclick=function(){ setChapter(C-1); }; $('next').onclick=$('next2').onclick=function(){ setChapter(C+1); };
   [0,1,2].forEach(function(i){ $('bImg'+i).onclick=function(){ img=i; X=IMGS[i].slice(); show(); };
     $('bOut'+i).onclick=function(){ sel={L:'o',i:i}; show(); }; $('bHid'+i).onclick=function(){ sel={L:'h',i:i}; show(); }; });
