@@ -366,6 +366,7 @@
   #matBody .gxc { cursor:crosshair; touch-action:none; user-select:none; -webkit-user-select:none; } #matBody .gxc:hover { outline:2px solid var(--acc); outline-offset:-2px; }
   .mtabs { display:flex; gap:0; margin:0 0 10px; border-bottom:2px solid var(--line); } button.mtab { min-height:0; padding:6px 14px; border:1px solid var(--line); border-bottom:0; border-radius:8px 8px 0 0; margin-right:-1px; font-size:14px; background:var(--soft); color:var(--muted); }
   button.mtab.on { background:var(--panel); color:var(--acc); font-weight:700; border-color:var(--acc); position:relative; top:2px; border-bottom:2px solid var(--panel); }
+  .halg { margin-top:8px; padding:8px 10px; background:var(--soft); border-radius:8px; font-size:13px; line-height:1.6; } .halg .lgr { display:flex; align-items:center; gap:6px; margin:5px 0; flex-wrap:wrap; } .halg .lgr .psm { transform:scale(1.4); margin:0 6px; }
 </style>
 </head>
 <body>
@@ -818,13 +819,19 @@
     return HA; }
   function haTable(){ var A=hAnalysis(), ones=[], p, j, t;
     for(p=0;p<NP;p++) ones.push(1);
-    t='<div class="pst">은닉 20개 특징 분석 · 깨끗한 그림 90장(숫자 10 × 자리 9)에서 셈</div><div class="cntw"><table class="ctb ha"><tr><th>은닉</th><th>W1</th><th>켜진<br>장</th><th>숫자 0~9 별</th><th>자리 3×3 별</th><th>점수<br>올림 · 깎음</th><th>켜지는 경향</th></tr>';
+    t='<div class="pst">은닉 20개 특징 분석 · 깨끗한 그림 90장(숫자 10 × 자리 9)에서 셈</div><div class="cntw"><table class="ctb ha"><tr><th>은닉</th><th>W1</th><th>켜진<br>장</th><th>숫자 0~9 별</th><th>숫자를 놓은<br>자리 9곳</th><th>점수<br>올림 · 깎음</th><th>켜지는 경향</th></tr>';
     for(j=0;j<NH;j++){ var a=A[j], dg='<span class="dgb">', ps='<span class="psm">', q;
       for(q=0;q<10;q++) dg+='<i style="background:rgba(235,170,0,'+(0.08+0.92*a.dg[q]/9).toFixed(2)+')" title="숫자 '+q+' : 9자리 가운데 '+a.dg[q]+'">'+q+'</i>';
       for(q=0;q<9;q++) ps+='<i style="background:rgba(235,170,0,'+(0.08+0.92*a.ps[q]/10).toFixed(2)+')" title="가로 '+(q%3)+' · 세로 '+Math.floor(q/3)+' : 숫자 10개 가운데 '+a.ps[q]+'"></i>';
       t+='<tr class="har'+(dsel.L==='dh'&&dsel.i===j?' hl':'')+'" data-hu="'+j+'" tabindex="0" aria-label="은닉 '+(j+1)+' 을 가장 크게 켜는 그림 불러오기"><td><b>'+(j+1)+'</b></td><td>'+tile(DW1[j],ones,{cls:'sm'})+'</td><td class="n">'+a.on+'/90</td><td>'+dg+'</span></td><td>'+ps+'</span></td>'+
         '<td class="n ud">+'+a.up.join(' ')+'<br>−'+a.dn.join(' ')+'</td><td class="tg">'+a.tags.join('<br>')+'</td></tr>'; }
-    return t+'</table></div><div class="cl">노란 칸이 진할수록 많이 켜진다. 줄을 누르면 그 은닉을 가장 크게 켜는 그림을 불러오고, 위 그물 그림에서 그 은닉으로 들어오는 선이 빛난다. 「점수 올림 · 깎음」 은 W2 에서 그 은닉의 가중치가 가장 큰 숫자 셋과 가장 작은 숫자 셋이다.</div>'; }
+    var lg='<span class="psm">'; for(var q2=0;q2<9;q2++) lg+='<i style="background:'+(q2===0?'var(--g-lit)':'#fff')+(q2===0?';box-shadow:inset 0 0 0 1.5px var(--acc)':'')+'"></i>'; lg+='</span>';
+    var lg2='<span class="psm">'; for(q2=0;q2<9;q2++) lg2+='<i style="background:'+(q2===5?'var(--g-lit)':'#fff')+(q2===5?';box-shadow:inset 0 0 0 1.5px var(--acc)':'')+'"></i>'; lg2+='</span>';
+    t+='</table></div><div class="halg"><b>「숫자를 놓은 자리 9곳」 읽는 법</b> : 3×3 칸은 픽셀이 아니라, 3×5 숫자를 5×7 칸 안에 놓을 수 있는 자리 9곳이다.'+
+      '<span class="lgr">'+lg+' <span>왼쪽 위 칸</span> = '+tile(null,placeX(3,0,0),{cls:'sm'})+' <span>숫자를 왼쪽 위 끝에 놓은 그림</span></span>'+
+      '<span class="lgr">'+lg2+' <span>가운데 줄 오른쪽 칸</span> = '+tile(null,placeX(3,2,1),{cls:'sm'})+' <span>숫자를 세로 가운데 · 오른쪽 끝에 놓은 그림</span></span>'+
+      '칸마다 그 자리에 놓인 숫자 0~9, 10장 가운데 그 은닉이 켜진 수만큼 노랗게 칠했다. 10장 모두 켜지면 가장 진하다.</div>';
+    return t+'<div class="cl">노란 칸이 진할수록 많이 켜진다. 줄을 누르면 그 은닉을 가장 크게 켜는 그림을 불러오고, 위 그물 그림에서 그 은닉으로 들어오는 선이 빛난다. 「점수 올림 · 깎음」 은 W2 에서 그 은닉의 가중치가 가장 큰 숫자 셋과 가장 작은 숫자 셋이다.</div>'; }
   var galTab='gal';
   function galTabs(){ return '<div class="mtabs" role="tablist"><button type="button" role="tab" id="tabGal" class="mtab'+(galTab==='gal'?' on':'')+'" aria-selected="'+(galTab==='gal')+'" data-tab="gal">0~9 한눈에</button>'+
     '<button type="button" role="tab" id="tabHa" class="mtab'+(galTab==='ha'?' on':'')+'" aria-selected="'+(galTab==='ha')+'" data-tab="ha">은닉 특징 분석</button></div>'; }
