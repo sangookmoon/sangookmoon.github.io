@@ -363,6 +363,7 @@
   .dgb { display:inline-grid; grid-template-columns:repeat(10,11px); gap:1px; vertical-align:middle; } .dgb i { font-style:normal; font-size:8.5px; text-align:center; line-height:14px; height:14px; color:var(--ink); border-radius:2px; font-family:var(--f-mono); }
   .psm { display:inline-grid; grid-template-columns:repeat(3,9px); grid-auto-rows:9px; gap:1px; vertical-align:middle; padding:1px; background:var(--line); } .psm i { display:block; background:#fff; }
   #netSvg rect.px { cursor:crosshair; touch-action:none; } #netSvg rect.px:hover { stroke:var(--acc); stroke-width:1.5; }
+  #matBody .gxc { cursor:crosshair; touch-action:none; user-select:none; -webkit-user-select:none; } #matBody .gxc:hover { outline:2px solid var(--acc); outline-offset:-2px; }
 </style>
 </head>
 <body>
@@ -729,7 +730,7 @@
     for(var r=0;r<7;r++){ t+='<tr>'; for(var q=0;q<5;q++){ var p=r*5+q, w=row[p], a=Math.abs(w)/mx;
       var bg = w>=0? 'rgba(200,40,60,'+(0.08+0.55*a).toFixed(2)+')' : 'rgba(40,90,200,'+(0.08+0.55*a).toFixed(2)+')';
       t+='<td style="background:'+bg+'"'+(tag&&GX[p]?' class="lit"':'')+'>'+fm(w,2)+'</td>'; } t+='</tr>'; } return t+'</table>'; }
-  function xgrid(){ var t='<table class="wg xg"><caption>x (그림)</caption>'; for(var r=0;r<7;r++){ t+='<tr>'; for(var q=0;q<5;q++){ var v=GX[r*5+q]; t+='<td class="'+(v?'b1':'b0')+'">'+v+'</td>'; } t+='</tr>'; } return t+'</table>'; }
+  function xgrid(){ var t='<table class="wg xg"><caption>x (그림)</caption>'; for(var r=0;r<7;r++){ t+='<tr>'; for(var q=0;q<5;q++){ var v=GX[r*5+q]; t+='<td class="gxc '+(v?'b1':'b0')+'" data-p="'+(r*5+q)+'">'+v+'</td>'; } t+='</tr>'; } return t+'</table>'; }
   function sumLit(row){ var s=0; for(var p=0;p<NP;p++) if(GX[p]) s+=row[p]; return s; }
   function dgMat(){ if(C===10){ $('matBody').innerHTML=tmplMat(); $('matHead').textContent='틀 10개와 정확도'; return; }
     if(C===11){ $('matBody').innerHTML=varMat(); $('matHead').textContent='다르게 쓴 숫자와 작은 필터'; return; }
@@ -770,14 +771,14 @@
       if(!row) bg = ink[p]? '#1A1A1A' : '#FFFFFF';
       else if(!ink[p]) bg = 'var(--soft)';
       else { var a=Math.min(1,Math.abs(row[p])/MW1); bg = (row[p]>=0? 'rgba(200,40,60,' : 'rgba(40,90,200,')+(0.18+0.82*a).toFixed(2)+')'; }
-      t+='<i style="background:'+bg+'"></i>'; }
+      t+='<i'+(o.draw?' class="gxc" data-p="'+p+'"':'')+' style="background:'+bg+'"></i>'; }
     return t+'</span>'; }
   function fx(v,d){ if(Math.abs(v)<Math.pow(10,-d)/2) v=0; return (v<0?'−':'')+Math.abs(v).toFixed(d); }   // 코드 출력처럼 자리 고정
   function sg(v,d){ return (v>=0?'+':'')+fx(v,d); }
   function procMat(){ var c=dcalc(), best=argmax(c.s), d=(dsel.L==='do')?dsel.i:best, ink=0, on=0, h='';
     for(var p=0;p<NP;p++) ink+=GX[p]; for(var j=0;j<NH;j++) if(c.h[j]>0) on++;
-    h+='<div class="pst"><span class="pn">⓵</span> 그림 x : 잉크 '+ink+'칸</div><div class="prow">'+tile(null,GX,{cls:'big'})+
-      '<div class="cl" style="margin:0">잉크 칸 1, 바탕 칸 0. 은닉마다 이 35칸에 W1 의 한 줄을 곱해 더한다.</div></div>';
+    h+='<div class="pst"><span class="pn">⓵</span> 그림 x : 잉크 '+ink+'칸</div><div class="prow">'+tile(null,GX,{cls:'big',draw:true})+
+      '<div class="cl" style="margin:0">잉크 칸 1, 바탕 칸 0. 은닉마다 이 35칸에 W1 의 한 줄을 곱해 더한다. 이 그림도 누르거나 긁어 그릴 수 있다.</div></div>';
     h+='<div class="sep"></div><div class="pst"><span class="pn">⓶</span> 은닉 20개 : 잉크 칸의 w 만 칠함 · 켜짐 '+on+'개</div><div class="hgrid">';
     for(j=0;j<NH;j++){ var hv=c.h[j], sl=dsel.L==='dh'&&dsel.i===j;
       h+='<button type="button" class="hc'+(hv>0?' on':'')+(sl?' sel':'')+'" data-h="'+j+'" aria-label="은닉 '+(j+1)+(hv>0?' 켜짐 h '+fm(hv,2):' 꺼짐')+'">'+tile(DW1[j],GX)+
@@ -893,7 +894,7 @@
       h+='<tr class="trw'+(d===st.t?' hl':'')+'" data-t="'+d+'" tabindex="0" aria-label="틀 '+d+' 보기"><td><b>'+d+'</b></td><td>'+ftile(d)+'</td><td>'+mp+'</td><td class="n">'+(d===st.best?'<b>'+fm(st.m[d])+' ✓</b>':fm(st.m[d]))+'</td></tr>'; }
     return h+'</table></div><div class="cl">줄을 누르면 위 그림이 그 틀로 바뀐다. 노란 칸은 꼭 맞은 자리(0)다.</div>'; }
   function smap(M,cap){ var t='<table class="sm2"><caption>'+cap+'</caption>';
-    for(var r=0;r<7;r++){ t+='<tr>'; for(var q=0;q<5;q++){ var p=r*5+q; t+='<td class="'+(M[p]>0?'on':(GX[p]?'ink':''))+'"></td>'; } t+='</tr>'; } return t+'</table>'; }
+    for(var r=0;r<7;r++){ t+='<tr>'; for(var q=0;q<5;q++){ var p=r*5+q; t+='<td class="gxc '+(M[p]>0?'on':(GX[p]?'ink':''))+'" data-p="'+p+'"></td>'; } t+='</tr>'; } return t+'</table>'; }
   function varMat(){ var c=dcalc(), st=tstate(), sk=strokes(GX), nh=0, nv=0, h='';
     for(var p=0;p<NP;p++){ nh+=sk.H[p]; nv+=sk.V[p]; }
     h+='<div class="cntw"><table class="cnt acc"><tr><th>방법</th><th>다르게 쓴 숫자 171장</th><th>이 그림</th></tr>'+
@@ -977,6 +978,13 @@
   $('bBest').onclick=function(){ fpos=-1; show(); };
   $('bPlay').onclick=function(){ RC.play=!RC.play; rcRun(); drawRecap(); };
   $('bStep').onclick=function(){ RC.i++; RC.ph=9; drawRecap(); };
+  // 오른쪽 아래의 그림(⓵ 그림 x, x (그림) 표, 획 지도)도 누르거나 긁어 그린다
+  (function(){ var mb=$('matBody'), paint=null;
+    function at(ev){ var el=document.elementFromPoint(ev.clientX,ev.clientY); el=el&&el.closest&&el.closest('.gxc'); return (el&&mb.contains(el))? el : null; }
+    mb.addEventListener('pointerdown',function(ev){ if(ev.button>0||!DGP()) return; var el=at(ev); if(!el) return; ev.preventDefault();
+      var p=+el.getAttribute('data-p'); paint=1-GX[p]; GX[p]=paint; exi=-1; followAns(); show(); try{ mb.setPointerCapture(ev.pointerId); }catch(e){} });
+    mb.addEventListener('pointermove',function(ev){ if(paint===null) return; var el=at(ev); if(!el) return; var p=+el.getAttribute('data-p'); if(GX[p]!==paint){ GX[p]=paint; exi=-1; followAns(); show(); } });
+    function up(){ paint=null; } mb.addEventListener('pointerup',up); mb.addEventListener('pointercancel',up); mb.addEventListener('lostpointercapture',up); })();
   $('matBody').addEventListener('click',function(ev){ if(C!==7&&C!==8&&C!==10) return; var hu=ev.target.closest&&ev.target.closest('[data-hu]'); if(hu&&C===8){ var a=hAnalysis()[+hu.getAttribute('data-hu')].best; GX=placeX(a.d,a.ox,a.oy); exi=-1; dsel={L:'dh',i:+hu.getAttribute('data-hu')}; show(); return; }
     var t=ev.target.closest&&ev.target.closest('[data-h],[data-d],[data-o],[data-t]'); if(!t) return;
     if(t.hasAttribute('data-t')){ tsel=+t.getAttribute('data-t'); fpos=-1; show(); return; }
