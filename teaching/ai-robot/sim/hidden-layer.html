@@ -717,13 +717,13 @@
     if(!lin){ var mh=Math.max.apply(null,c.h.concat([1e-9]));
       for(var hI=0;hI<NH;hI++){ var hv=c.h[hI], on=dsel.L==='dh'&&dsel.i===hI;
         nd(xh,yh[hI],rh,{fill: hv>0? k.lit : k.soft, sel:on, click:['dh',hI], aria:'은닉 '+(hI+1), t:String(hI+1), fz:nar?8:9, tf: hv>0? k.ink : k.muted});
-        if(hv>0) E(svg,'rect',{x:xh+rh+3,y:yh[hI]-2.5,width:Math.max(1.5,(nar?20:28)*hv/mh),height:5,rx:2,fill:k.red,'fill-opacity':0.75}); } }
+        if(hv>0) E(svg,'rect',{x:xh+rh+3,y:yh[hI]-2.5,width:Math.max(1.5,(nar?20:28)*hv/mh),height:5,rx:2,fill:'#C9A227','fill-opacity':0.95}); } }
     var s= lin? c.sl : c.s, best=argmax(s);
     for(var o=0;o<10;o++){ var so=dsel.L==='do'&&dsel.i===o;
       nd(xo,yo[o],ro,{fill:o===best?k.lit:k.panel, sel:so, click:['do',o], aria:'숫자 '+o+' 점수', t:String(o), fz:nar?11:12.5});
       T(svg,k,xo+ro+6,yo[o]+4,fm(s[o],2)+(o===best?' ✓':''),{fz:nar?10.5:12,mono:true,bold:o===best,fill:o===best?k.acc:k.ink}); }
-    $('netCap').textContent = lin? '층 하나 (35 → 10). 선 굵기 : w × x, 바탕(0) 칸의 선은 그리지 않는다. 출력 동그라미를 누르면 W 의 그 줄이 빛난다. 왼쪽 그림 칸도 누르거나 긁어 그릴 수 있다.'
-      : '학습한 은닉층 (35 → 20 → 10). 선 굵기 : w × x 또는 w × h, 0 을 보탠 선은 그리지 않는다. 노란 은닉 : 켜짐, 옆 막대 : h. 동그라미를 누르면 들어오는 선이 빛난다. 왼쪽 그림 칸도 누르거나 긁어 그릴 수 있다.';
+    $('netCap').textContent = lin? '층 하나 (35 → 10). 선 색 : 빨강은 점수를 올리고 파랑은 깎는다. 선 굵기 : w × x, 바탕(0) 칸의 선은 그리지 않는다. 출력 동그라미를 누르면 W 의 그 줄이 빛난다. 왼쪽 그림 칸도 누르거나 긁어 그릴 수 있다.'
+      : '학습한 은닉층 (35 → 20 → 10). 선 색 : 빨강은 점수를 올리고 파랑은 깎는다. 선 굵기 : w × x 또는 w × h, 0 을 보탠 선은 그리지 않는다. 노란 은닉과 옆 금색 막대 : 켜짐과 h 의 크기일 뿐, 어느 숫자 편인지는 선 색으로 본다. 동그라미를 누르면 들어오는 선이 빛난다. 왼쪽 그림 칸도 누르거나 긁어 그릴 수 있다.';
     $('netSub').textContent = '· '+(lin?'층 하나':'두 층 · ReLU 있음');
   }
   function wgrid(row,cap,tag){ var mx=Math.max.apply(null,row.map(Math.abs).concat([1e-9])), t='<table class="wg"><caption>'+cap+'</caption>';
