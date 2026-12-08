@@ -21,11 +21,11 @@
    "file": "hidden-layer.html",
    "title": "은닉층",
    "week": "12주차",
-   "desc": "2×2 그림 하나로 고양이 · 조이스틱 · 자동차 점수를 내며, 단층의 W · x + b 에서 은닉층 · ReLU · 출력층까지 차례로 계산합니다. 선 굵기는 그림이 점수에 보탠 값(w × x)이고, ReLU 를 끄면 두 층이 W 하나로 합쳐지는 것을 숫자로 확인합니다. 이어서 5×7 칸의 0~9 가 학습한 은닉층(35 → 20 → 10)을 거쳐 인식되는 과정을 픽셀 단위로 따라갑니다. 은닉마다 잉크 칸의 가중치를 칠한 작은 그림으로 켜지고 꺼지는 까닭을 보고, 0~9 를 한눈에 견줍니다. 숫자의 자리를 옮기며 은닉층과 단층을 견주고, 같은 틀(필터)을 9자리로 밀어 가는 합성곱으로 CNN 의 첫걸음을 내딛습니다. 끝으로 세 방법이 같은 숫자를 고르는 모습을 움직이는 그림으로 정리합니다. 자리가 바뀌면 단층은 틀리고 은닉층은 맞히는 까닭을 W 한 줄의 모양으로 봅니다. 쪽마다 파이썬 · Octave 코드가 있습니다.",
+   "desc": "단층 W · x + b 에서 은닉층 · ReLU 를 거쳐 CNN 첫걸음까지, 숫자 0~9 인식을 픽셀 단위로 따라갑니다.",
    "added": "2026-12-02",
    "title_en": "Hidden Layer",
    "week_en": "Week 12",
-   "desc_en": "Score a 2×2 image as cat, joystick, or car, starting from a single W·x + b layer and moving on to a hidden layer, ReLU, and the output layer. Line widths show each pixel's contribution (w × x), and turning ReLU off collapses two layers into one W. Then follow, pixel by pixel, how each digit 0–9 on a 5×7 grid is recognized by a trained hidden layer (35 → 20 → 10): each hidden unit is drawn as a small picture of its weights on the inked cells, and all ten digits are compared side by side. Shift digits around to compare the hidden layer with a single layer and with sliding the same template (filter) over every position, the first step toward a CNN, and finish with an animated side-by-side of all three, and see from the shape of each W row why the single layer fails when a digit moves. Python and Octave code on every page.",
+   "desc_en": "From a single W·x + b layer through a hidden layer and ReLU to a first step toward CNNs, following digit recognition pixel by pixel.",
    "status": "수정 중",
    "status_en": "Being revised",
    "order": 2
@@ -35,11 +35,11 @@
    "file": "backprop.html",
    "title": "역전파",
    "week": "12주차",
-   "desc": "세로줄 · 가로줄 그림 40장을 고르는 3×3 필터 하나짜리 작은 CNN 으로, 손실에서 필터까지 기울기가 거꾸로 가는 길을 한 칸씩 따라갑니다. 필터 칸을 0.01 씩 바꿔 역전파 값을 확인하고, 무작위 필터가 200번 반복으로 세로줄 필터가 되는 과정과 시작 숫자에 따라 배우지 못하는 경우까지 봅니다. 쪽마다 파이썬 · Octave 코드가 있습니다.",
+   "desc": "3×3 필터 하나짜리 CNN 으로 기울기가 거꾸로 가는 길과 필터가 학습되는 과정을 봅니다.",
    "added": "2026-11-23",
    "title_en": "Backpropagation",
    "week_en": "Week 12",
-   "desc_en": "A tiny CNN with a single 3×3 filter tells vertical from horizontal stripes in 40 images. Follow the gradient backward from the loss to the filter, one layer at a time, check it by nudging each filter cell by 0.01, and watch a random filter become a vertical-stripe detector over 200 iterations, including starting seeds that never learn. Python and Octave code on every page.",
+   "desc_en": "A one-filter CNN shows the gradient flowing backward and the filter being learned.",
    "status": "수정 중",
    "status_en": "Being revised",
    "order": 3
@@ -49,11 +49,11 @@
    "file": "gradient-descent.html",
    "title": "경사 하강법",
    "week": "12주차",
-   "desc": "1~9쪽 : 집 4채의 크기와 가격으로 「가격 = w × 크기」의 w 하나를 찾습니다. 손실 그릇을 직접 찍어 보고, 한 스텝씩 업데이트하며 학습률을 바꿔 봅니다. 10 · 11쪽 : 물 온도 데이터로 「온도 = w × 시간 + b」의 w · b 두 개를 찾고, 손실 그릇을 3차원 · 등고선으로 봅니다. 12쪽 : 배운 것을 정리하고, 물이 끓을 때까지 잰 데이터로 직선 · 2차 곡선 · 꺾인 직선을 비교합니다.",
+   "desc": "집값 · 물 온도 데이터로 w 와 b 를 한 스텝씩 찾으며 손실과 학습률을 봅니다.",
    "added": "2026-11-22",
    "title_en": "Gradient Descent",
    "week_en": "Week 12",
-   "desc_en": "Pages 1–9: find the single weight w in \"price = w × size\" from four houses. Probe the loss bowl, step through updates, and vary the learning rate. Pages 10–11: fit w and b in \"temperature = w × time + b\" and view the loss surface in 3D and as contours. Page 12: a recap, then a straight line, a quadratic and a line capped at 100 °C compared on data measured until the water boils.",
+   "desc_en": "Find w and b step by step on house-price and water-temperature data, watching the loss and learning rate.",
    "order": 1
   },
   {
@@ -61,71 +61,76 @@
    "file": "lab6-processor.html",
    "title": "간단한 프로세서 시뮬레이터",
    "week": "Lab 6",
-   "desc": "8비트 프로세서(R0~R3, ROM 16칸, T0~T3)를 클럭 한 번씩 따라가며 데이터 경로와 제어 신호를 봅니다. 명령어 매뉴얼 포함.",
+   "desc": "8비트 프로세서를 클럭 한 번씩 따라가며 데이터 경로와 제어 신호를 봅니다.",
    "added": "2026-11-18",
    "title_en": "Simple Processor Simulator",
    "week_en": "Lab 6",
-   "desc_en": "Follow an 8-bit processor (R0–R3, 16-word ROM, steps T0–T3) one clock at a time and watch the datapath and control signals. Includes an instruction manual."
+   "desc_en": "Step an 8-bit processor one clock at a time and watch its datapath and control signals."
   },
   {
    "course": "fpga",
    "path": "/teaching/fpga/2026-2/lab6/warm_alu.html",
    "title": "내 계산기에 뺄셈과 Z·N 달기",
    "week": "Lab 6 · Part0 ⓶",
-   "desc": "Lab 3 Part5 「두 숫자 계산기」에 뺄셈과 플래그 Z · N 을 답니다. 프로세서의 add · sub 와 Z · N 이 바로 이 회로입니다. alu_8bit.v 의 빈칸을 채워 완성합니다.",
+   "desc": "Lab 3 계산기에 뺄셈과 Z · N 플래그를 답니다.",
    "title_en": "Adding subtraction and Z·N flags to my calculator",
    "week_en": "Lab 6 · Part 0-2",
-   "desc_en": "Add subtraction and the Z and N flags to the two-number calculator from Lab 3 Part 5; this is exactly the add/sub and Z, N logic of the processor.",
+   "desc_en": "Add subtraction and Z, N flags to the Lab 3 calculator.",
    "group": "Lab 6 실습 안내",
-   "group_en": "Lab 6 lab guides"
+   "group_en": "Lab 6 lab guides",
+   "until": "2026-12-21"
   },
   {
    "course": "fpga",
    "path": "/teaching/fpga/2026-2/lab6/warm_fsm.html",
    "title": "단계만 세는 제어 FSM",
    "week": "Lab 6 · Part0 ⓷",
-   "desc": "프로세서 제어 FSM 에서 단계(T0~T3)가 넘어가는 부분만 만듭니다. Lab 5 신호등과 같은 세 블록(상태 레지스터 · 다음 상태 · 출력)입니다. fsm_next_logic.v 의 빈칸을 채웁니다.",
+   "desc": "제어 FSM 의 단계(T0~T3)만 세는 회로를 만듭니다.",
    "title_en": "A control FSM that only counts steps",
    "week_en": "Lab 6 · Part 0-3",
-   "desc_en": "Build only the step sequence (T0–T3) of the processor control FSM, with the same three blocks as the Lab 5 traffic light.",
+   "desc_en": "Build the step counter (T0–T3) of the control FSM.",
    "group": "Lab 6 실습 안내",
-   "group_en": "Lab 6 lab guides"
+   "group_en": "Lab 6 lab guides",
+   "until": "2026-12-21"
   },
   {
    "course": "fpga",
    "path": "/teaching/fpga/2026-2/lab6/part1.html",
    "title": "스위치로 명령어 넣기",
    "week": "Lab 6 · Part1",
-   "desc": "8비트 프로세서 proc.v 의 빈칸을 채워 보드에 올립니다. 명령어는 스위치 SW[7:0] 으로 한 개씩 넣고, KEY[1] 을 누를 때마다 한 단계(T0 → T3)씩 실행합니다.",
+   "desc": "proc.v 를 완성하고 스위치로 명령어를 한 개씩 넣어 실행합니다.",
    "title_en": "Entering instructions with switches",
    "week_en": "Lab 6 · Part 1",
-   "desc_en": "Complete the 8-bit processor proc.v and run it on the board, entering one instruction at a time on SW[7:0] and stepping with KEY[1].",
+   "desc_en": "Complete proc.v and run instructions entered one at a time on the switches.",
    "group": "Lab 6 실습 안내",
-   "group_en": "Lab 6 lab guides"
+   "group_en": "Lab 6 lab guides",
+   "until": "2026-12-21"
   },
   {
    "course": "fpga",
    "path": "/teaching/fpga/2026-2/lab6/part2.html",
    "title": "ROM 의 프로그램 돌리기",
    "week": "Lab 6 · Part2",
-   "desc": "Part1 에서 완성한 proc.v 에 ROM 을 붙여 나눗셈 13 ÷ 4 를 끝까지 실행합니다. 자동 모드(초당 4단계)와 버튼으로 한 단계씩 따라가는 모드로 돌립니다.",
+   "desc": "ROM 을 붙여 나눗셈 13 ÷ 4 를 끝까지 실행합니다.",
    "title_en": "Running a program from ROM",
    "week_en": "Lab 6 · Part 2",
-   "desc_en": "Attach a ROM to the Part 1 processor and run 13 ÷ 4 to the end, automatically or one step per button press.",
+   "desc_en": "Attach a ROM and run 13 ÷ 4 to the end.",
    "group": "Lab 6 실습 안내",
-   "group_en": "Lab 6 lab guides"
+   "group_en": "Lab 6 lab guides",
+   "until": "2026-12-21"
   },
   {
    "course": "fpga",
    "path": "/teaching/fpga/2026-2/lab6/part3.html",
    "title": "같은 프로세서로 최대공약수 (심화)",
    "week": "Lab 6 · Part3",
-   "desc": "프로세서와 보드 회로는 그대로 두고 ROM 의 프로그램만 바꿔 gcd(12, 8) 을 구합니다. Part1 에서 채운 분기 조건 가운데 beq 가 여기서 처음 쓰입니다.",
+   "desc": "ROM 프로그램만 바꿔 최대공약수 gcd(12, 8) 을 구합니다.",
    "title_en": "Greatest common divisor on the same processor (advanced)",
    "week_en": "Lab 6 · Part 3",
-   "desc_en": "Keep the processor and board circuit, change only the ROM program, and compute gcd(12, 8); the first use of beq.",
+   "desc_en": "Change only the ROM program to compute gcd(12, 8).",
    "group": "Lab 6 실습 안내",
-   "group_en": "Lab 6 lab guides"
+   "group_en": "Lab 6 lab guides",
+   "until": "2026-12-21"
   }
  ]
 }
