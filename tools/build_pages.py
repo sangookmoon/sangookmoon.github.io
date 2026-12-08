@@ -21,11 +21,11 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
 T = {
     'ko': dict(name='문상국', dept='목원대학교 전기전자공학과 홈페이지', dept_short='전기전자공학과', univ='목원대학교 홈페이지', univ_url='https://www.mokwon.ac.kr/kr/', about='소개', pubs='논문', teach='수업', lang='English', other='en',
                updated='마지막 수정', copy='© 2026 문상국',
-               lic='시뮬레이터 © 2026 문상국. 수업·학습에 그대로 쓰는 것은 자유이며, 고치거나 다른 곳에 다시 올리려면 먼저 허락을 받아 주세요. '
+               lic='수업 자료 © 2026 문상국. 수업·학습에 그대로 쓰는 것은 자유이며, 고치거나 다른 곳에 다시 올리려면 먼저 허락을 받아 주세요. '
                    '(<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" rel="license">CC BY-NC-ND 4.0</a>)'),
     'en': dict(name='Sangook Moon', dept='Department of Electrical and Electronic Engineering, Mokwon University', dept_short='Dept. of EEE', univ='Mokwon University', univ_url='https://www.mokwon.ac.kr/en/', about='About', pubs='Publications', teach='Teaching', lang='한국어', other='ko',
                updated='Last updated', copy='© 2026 Sangook Moon',
-               lic='Simulators © 2026 Sangook Moon. Free to use as-is for teaching and learning; please ask for permission before modifying or re-hosting them. '
+               lic='Course materials © 2026 Sangook Moon. Free to use as-is for teaching and learning; please ask for permission before modifying or re-hosting them. '
                    '(<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" rel="license">CC BY-NC-ND 4.0</a>)'),
 }
 
@@ -110,7 +110,7 @@ ABOUT = {
   </table>
 
   <h2>수업</h2>
-  <p>수업에서 쓰는 웹 시뮬레이터를 과목별로 모아 둡니다. 설치 없이 브라우저에서 바로 열립니다. <a class="nw" href="/teaching/">수업·시뮬레이터 보기 →</a></p>
+  <p>수업에서 쓰는 웹 자료를 과목별로 모아 둡니다. 설치 없이 브라우저에서 바로 열립니다. <a class="nw" href="/teaching/">수업 자료 보기 →</a></p>
 
   <h2>연락처</h2>
   <ul class="plain">
@@ -144,7 +144,7 @@ ABOUT = {
   </table>
 
   <h2>Teaching</h2>
-  <p>Interactive web simulators from my courses, organized by course. They run in the browser with no installation. <a class="nw" href="/en/teaching/">Teaching →</a></p>
+  <p>Interactive web materials from my courses, organized by course. They run in the browser with no installation. <a class="nw" href="/en/teaching/">Teaching →</a></p>
 
   <h2>Contact</h2>
   <ul class="plain">
@@ -200,8 +200,8 @@ PUBS = {
 
 # ---------- 수업 ----------
 TEACH = {
- 'ko': ('  <h1>수업·시뮬레이터</h1>\n  <p class="sub">목원대학교 전기전자공학과 수업에서 쓰는 웹 시뮬레이터입니다. 설치 없이 브라우저에서 바로 열립니다.</p>\n  <div id="courses"></div>'),
- 'en': ('  <h1>Teaching</h1>\n  <p class="sub">Interactive web simulators I use in courses at the Department of Electrical and Electronic Engineering, Mokwon University. They open in the browser with no installation; the simulators themselves currently have a Korean interface.</p>\n  <div id="courses"></div>'),
+ 'ko': ('  <h1>수업 자료</h1>\n  <p class="sub">목원대학교 전기전자공학과 수업에서 쓰는 웹 자료입니다. 설치 없이 브라우저에서 바로 열립니다.</p>\n  <div id="courses"></div>'),
+ 'en': ('  <h1>Teaching</h1>\n  <p class="sub">Interactive web materials I use in courses at the Department of Electrical and Electronic Engineering, Mokwon University. They open in the browser with no installation; the materials themselves currently have a Korean interface.</p>\n  <div id="courses"></div>'),
 }
 
 
@@ -215,12 +215,12 @@ def main():
         write(pre + 'publications.html', page(lang, '/publications.html', t['pubs'] + ' | ' + t['name'], 'pubs', PUBS[lang],
                                               script=PUB_JS % PUB_L10N[lang]))
         js = '<script src="/teaching/teaching.js?v=%s"></script>' % VER + '\n'
-        write(pre + 'teaching/index.html', page(lang, '/teaching/', ('수업·시뮬레이터' if lang == 'ko' else 'Teaching') + ' | ' + t['name'], 'teach',
+        write(pre + 'teaching/index.html', page(lang, '/teaching/', ('수업 자료' if lang == 'ko' else 'Teaching') + ' | ' + t['name'], 'teach',
                                                 TEACH[lang], lic=True, script=js + "<script>renderTeaching(null,'%s');</script>\n" % lang))
         for c in sims['courses']:
             cname = c['name'] if lang == 'ko' else c['en']
             alt = '<span class="alt">%s</span>' % c['en'] if lang == 'ko' else ''
-            crumb = '<p class="crumb"><a href="%s">%s</a> ›</p>' % (url(lang, '/teaching/'), '수업·시뮬레이터' if lang == 'ko' else 'Teaching')
+            crumb = '<p class="crumb"><a href="%s">%s</a> ›</p>' % (url(lang, '/teaching/'), '수업 자료' if lang == 'ko' else 'Teaching')
             desc = c['desc'] if lang == 'ko' else c.get('desc_en', c['desc'])
             body = '  %s\n  <h1>%s%s</h1>\n  <p class="sub">%s</p>\n  <div id="courses"></div>' % (crumb, cname, alt, desc)
             write(pre + 'teaching/%s/index.html' % c['id'],

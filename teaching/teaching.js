@@ -1,4 +1,4 @@
-// 수업·시뮬레이터 목록을 /teaching/sims.json 에서 그린다. 시뮬레이터를 추가할 때는
+// 수업 자료 목록을 /teaching/sims.json 에서 그린다. 시뮬레이터를 추가할 때는
 //   ① HTML 파일을 teaching/<과목>/sim/ 에 넣고  ② sims.json 의 "sims" 에 한 줄 더하면 된다.
 //      영문 페이지용으로 title_en · week_en · desc_en 도 넣는다(없으면 한글을 대신 보여 준다).
 //      고치는 중이면 "status": "수정 중", "status_en": "Being revised" 를 넣으면 제목 옆에 꼬리표가 붙는다.
@@ -10,7 +10,7 @@ function renderTeaching(courseId, lang) {
   const en = lang === 'en';
   const pick = (o, k) => (en && o[k + '_en']) ? o[k + '_en'] : o[k];
   const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-  const T = en ? {none: 'No simulators yet.', ko: ' · Korean interface'} : {none: '아직 올린 시뮬레이터가 없습니다.', ko: ''};
+  const T = en ? {none: 'Nothing posted yet.', ko: ' · Korean interface'} : {none: '아직 올린 자료가 없습니다.', ko: ''};
   const coursePage = id => (en ? '/en' : '') + '/teaching/' + id + '/';
   fetch('/teaching/sims.json').then(r => r.json()).then(d => {
     const box = document.getElementById('courses');
