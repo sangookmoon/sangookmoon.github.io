@@ -76,8 +76,8 @@
    "title_en": "Adding subtraction and Z·N flags to my calculator",
    "week_en": "Lab 6 · Part 0-2",
    "desc_en": "Add subtraction and Z, N flags to the Lab 3 calculator.",
-   "group": "Lab 6 실습 안내",
-   "group_en": "Lab 6 lab guides",
+   "group": "Lab 6",
+   "group_en": "Lab 6",
    "until": "2026-12-21"
   },
   {
@@ -89,8 +89,8 @@
    "title_en": "A control FSM that only counts steps",
    "week_en": "Lab 6 · Part 0-3",
    "desc_en": "Build the step counter (T0–T3) of the control FSM.",
-   "group": "Lab 6 실습 안내",
-   "group_en": "Lab 6 lab guides",
+   "group": "Lab 6",
+   "group_en": "Lab 6",
    "until": "2026-12-21"
   },
   {
@@ -102,8 +102,8 @@
    "title_en": "Entering instructions with switches",
    "week_en": "Lab 6 · Part 1",
    "desc_en": "Complete proc.v and run instructions entered one at a time on the switches.",
-   "group": "Lab 6 실습 안내",
-   "group_en": "Lab 6 lab guides",
+   "group": "Lab 6",
+   "group_en": "Lab 6",
    "until": "2026-12-21"
   },
   {
@@ -115,8 +115,8 @@
    "title_en": "Running a program from ROM",
    "week_en": "Lab 6 · Part 2",
    "desc_en": "Attach a ROM and run 13 ÷ 4 to the end.",
-   "group": "Lab 6 실습 안내",
-   "group_en": "Lab 6 lab guides",
+   "group": "Lab 6",
+   "group_en": "Lab 6",
    "until": "2026-12-21"
   },
   {
@@ -128,8 +128,8 @@
    "title_en": "Greatest common divisor on the same processor (advanced)",
    "week_en": "Lab 6 · Part 3",
    "desc_en": "Change only the ROM program to compute gcd(12, 8).",
-   "group": "Lab 6 실습 안내",
-   "group_en": "Lab 6 lab guides",
+   "group": "Lab 6",
+   "group_en": "Lab 6",
    "until": "2026-12-21"
   }
  ]
