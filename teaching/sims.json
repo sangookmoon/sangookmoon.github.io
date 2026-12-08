@@ -27,7 +27,8 @@
    "week_en": "Week 12",
    "desc_en": "Score a 2×2 image as cat, joystick, or car, starting from a single W·x + b layer and moving on to a hidden layer, ReLU, and the output layer. Line widths show each pixel's contribution (w × x), and turning ReLU off collapses two layers into one W. Then follow, pixel by pixel, how each digit 0–9 on a 5×7 grid is recognized by a trained hidden layer (35 → 20 → 10): each hidden unit is drawn as a small picture of its weights on the inked cells, and all ten digits are compared side by side. Shift digits around to compare the hidden layer with a single layer and with sliding the same template (filter) over every position, the first step toward a CNN, and finish with an animated side-by-side of all three, and see from the shape of each W row why the single layer fails when a digit moves. Python and Octave code on every page.",
    "status": "수정 중",
-   "status_en": "Being revised"
+   "status_en": "Being revised",
+   "order": 2
   },
   {
    "course": "ai-robot",
@@ -40,7 +41,8 @@
    "week_en": "Week 12",
    "desc_en": "A tiny CNN with a single 3×3 filter tells vertical from horizontal stripes in 40 images. Follow the gradient backward from the loss to the filter, one layer at a time, check it by nudging each filter cell by 0.01, and watch a random filter become a vertical-stripe detector over 200 iterations, including starting seeds that never learn. Python and Octave code on every page.",
    "status": "수정 중",
-   "status_en": "Being revised"
+   "status_en": "Being revised",
+   "order": 3
   },
   {
    "course": "ai-robot",
@@ -51,7 +53,8 @@
    "added": "2026-11-22",
    "title_en": "Gradient Descent",
    "week_en": "Week 12",
-   "desc_en": "Pages 1–9: find the single weight w in \"price = w × size\" from four houses. Probe the loss bowl, step through updates, and vary the learning rate. Pages 10–11: fit w and b in \"temperature = w × time + b\" and view the loss surface in 3D and as contours. Page 12: a recap, then a straight line, a quadratic and a line capped at 100 °C compared on data measured until the water boils."
+   "desc_en": "Pages 1–9: find the single weight w in \"price = w × size\" from four houses. Probe the loss bowl, step through updates, and vary the learning rate. Pages 10–11: fit w and b in \"temperature = w × time + b\" and view the loss surface in 3D and as contours. Page 12: a recap, then a straight line, a quadratic and a line capped at 100 °C compared on data measured until the water boils.",
+   "order": 1
   },
   {
    "course": "fpga",

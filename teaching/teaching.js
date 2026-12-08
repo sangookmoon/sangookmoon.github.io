@@ -1,6 +1,7 @@
 // 수업 자료 목록을 /teaching/sims.json 에서 그린다. 시뮬레이터를 추가할 때는
 //   ① HTML 파일을 teaching/<과목>/sim/ 에 넣고  ② sims.json 의 "sims" 에 한 줄 더하면 된다.
 //      영문 페이지용으로 title_en · week_en · desc_en 도 넣는다(없으면 한글을 대신 보여 준다).
+//      수업 순서대로 보이려면 "order": 1, 2, 3 … (작은 것이 먼저, 없으면 올린 날 최신순).
 //      고치는 중이면 "status": "수정 중", "status_en": "Being revised" 를 넣으면 제목 옆에 꼬리표가 붙는다.
 //      미리보기 그림은 같은 폴더의 <파일이름>-og.png (1200×630) 를 쓴다. 없으면 그림 칸만 빠진다.
 // courseId 가 null 이면 전체(과목별 묶음), 있으면 그 과목만. lang 은 'ko'(기본) 또는 'en'.
@@ -14,12 +15,12 @@ function renderTeaching(courseId, lang) {
   const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const T = en ? {none: 'Nothing posted yet.', ko: ' · Korean interface'} : {none: '아직 올린 자료가 없습니다.', ko: ''};
   const coursePage = id => (en ? '/en' : '') + '/teaching/' + id + '/';
-  fetch('/teaching/sims.json').then(r => r.json()).then(d => {
+  fetch('/teaching/sims.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
     const box = document.getElementById('courses');
     const courses = d.courses.filter(c => !courseId || c.id === courseId);
     let html = '';
     for (const c of courses) {
-      const sims = d.sims.filter(s => s.course === c.id && !s.group).sort((a, b) => (b.added || '').localeCompare(a.added || ''));
+      const sims = d.sims.filter(s => s.course === c.id && !s.group).sort((a, b) => ((a.order || 99) - (b.order || 99)) || (b.added || '').localeCompare(a.added || ''));
       const labs = courseId ? d.sims.filter(s => s.course === c.id && s.group) : [];
       if (!courseId) {
         const title = en ? esc(c.en) : esc(c.name);
