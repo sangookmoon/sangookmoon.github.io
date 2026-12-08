@@ -1389,6 +1389,7 @@ function setMode(m){
   if($('quiz').checked!==wantQ && !wantQ){ $('quiz').checked=false; qToggle(); }
   if($('swmode').checked!==wantSw){ $('swmode').checked=wantSw; $('swmode').onchange(); }
   if($('quiz').checked!==wantQ && wantQ){ $('quiz').disabled=false; $('quiz').checked=true; qToggle(); }
+  { const ww=$('swwrap'), bx=$('swqbox'); if(m==='swq'){ if(ww.parentNode!==bx) bx.insertBefore(ww,$('swq-go').parentNode); } else if(ww.parentNode===bx) bx.parentNode.insertBefore(ww,bx); }   // 기계어 이해하기 : ⓵ 과 같은 순서 (학번 → 문제 → 입력(스위치) → 확인 단추)
   if(m==='swq'&&!swqOn){ swqOn=true; $('swqbox').hidden=false; reset(); msg('기계어 이해하기 : 클럭 · 명령어 하나 · 자동 실행 버튼은 잠긴다. 리셋은 쓸 수 있다.'); }
   const tm= m==='swq'? 'quiz' : m;
   document.querySelectorAll('.mtabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===tm?'true':'false'));
