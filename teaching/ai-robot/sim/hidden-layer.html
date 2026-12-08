@@ -967,23 +967,34 @@
   // ---------- 본문의 「N쪽」 참조를 그 쪽으로 가는 링크로, 「↩ N쪽으로 돌아가기」 단추로 돌아온다 (브라우저 뒤로 가기도 된다)
   var PGB=[];
   // 용어 링크 : 쪽마다 처음 나오는 용어 하나를 그 개념을 설명한 쪽으로 (그 쪽 자신과 단추 · 링크 · 코드 안은 건드리지 않는다)
-  var TERMS={'단층':1,'완전 연결':1,'은닉층':2,'ReLU':3,'출력층':4,'딥러닝':4,'학습한 은닉층':6,'하이퍼파라미터':6,'특징 지도':10,'최대 풀링':10,'합성곱':10,'필터':10,'CNN':10,'틀 밀기':10,'작은 필터':11,'학습할 숫자':12,
+  var TERMS={'단층':{pg:1,c:'오른쪽 그림 읽기'},'완전 연결':{pg:1,c:'오른쪽 그림 읽기'},'은닉층':{pg:2,c:'단층의 한계와 은닉층'},'ReLU':{pg:3},'출력층':{pg:4},'딥러닝':{pg:4},
+    '학습한 은닉층':{pg:6,c:'5×7 숫자와 학습한 그물'},'하이퍼파라미터':{pg:6,c:'은닉 20개는 어떻게 정했나'},'특징 지도':{pg:10,c:'특징 지도와 최대 풀링'},'최대 풀링':{pg:10,c:'특징 지도와 최대 풀링'},
+    '합성곱':{pg:10,c:'필터와 합성곱'},'필터':{pg:10,c:'필터와 합성곱'},'CNN':{pg:10,c:'필터와 합성곱'},'틀 밀기':{pg:10,c:'틀을 밀어 가며 대 보기'},'작은 필터':{pg:11,c:'실제 CNN ⓵ 작은 필터로 획 조각'},'학습할 숫자':{pg:12,c:'W 크기와 학습할 숫자'},
     '경사 하강법':'gradient-descent.html','역전파':'backprop.html'};
   var TERM_RE=new RegExp('('+Object.keys(TERMS).sort(function(a,b){ return b.length-a.length; }).map(function(t){ return t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }).join('|')+')','g');
-  function linkTerms(h){ var used={}, skip=0;
+  function linkTerms(h){ var used={}, skip=0, sec='';   // sec : 지금 읽고 있는 카드 제목 (그 용어를 설명한 카드 안에서는 걸지 않는다)
     return h.split(/(<[^>]+>)/).map(function(tok){
-      if(tok.charAt(0)==='<'){ var m=tok.match(/^<\s*(\/?)\s*(a|button|pre|code|summary|h\d)\b/i); if(m) skip+= m[1]? -1 : 1; return tok; }
+      if(tok.charAt(0)==='<'){ var sm=tok.match(/^<section[^>]*data-t="([^"]*)"/); if(sm) sec=sm[1]; else if(/^<\/section/.test(tok)) sec='';
+        var m=tok.match(/^<\s*(\/?)\s*(a|button|pre|code|summary|h\d)\b/i); if(m) skip+= m[1]? -1 : 1; return tok; }
       if(skip>0||!tok) return tok;
-      return tok.replace(TERM_RE,function(t){ var to=TERMS[t]; if(used[t]||to===C) return t; used[t]=1;
+      return tok.replace(TERM_RE,function(t){ var to=TERMS[t]; if(used[t]) return t;
+        if(typeof to==='object'&&to.pg===C&&(!to.c||to.c===sec||!sec)) return t; used[t]=1;
         if(typeof to==='string') return '<a href="'+to+'" target="_blank" rel="noopener" class="termref xref" title="'+t+' 페이지 (새 탭)">'+t+'</a>';
-        return '<a href="#'+to+'" class="pgref termref" data-pg="'+to+'" title="'+to+'쪽 「'+t+'」 다시 보기">'+t+'</a>'; }); }).join(''); }
+        return '<a href="#'+to.pg+'" class="pgref termref" data-pg="'+to.pg+'"'+(to.c?' data-card="'+to.c+'"':'')+' title="'+to.pg+'쪽'+(to.c?' 「'+to.c+'」':'')+' 다시 보기">'+t+'</a>'; }); }).join(''); }
   function linkPages(h){ return h.split(/(<pre[\s\S]*?<\/pre>)/).map(function(part){ if(part.indexOf('<pre')===0) return part;
       return part.replace(/(\d{1,2})((?:\s*[·~]\s*\d{1,2})*)쪽/g,function(m0,a,rest){ var nums=[a].concat((rest.match(/\d{1,2}/g)||[])), seps=rest.split(/\d{1,2}/);
         if(nums.some(function(n){ return +n<1||+n>CH.length; })) return m0;
         var out=''; nums.forEach(function(n,i){ out+=(i? seps[i-1]||'' : '')+'<a href="#'+n+'" class="pgref" data-pg="'+n+'">'+n+(i===nums.length-1?'쪽':'')+'</a>'; }); return out; }); }).join(''); }
-  document.addEventListener('click',function(ev){ var a=ev.target.closest&&ev.target.closest('a.pgref'); if(!a) return; ev.preventDefault(); var n=+a.getAttribute('data-pg'); if(n===C) return;
-    PGB.push(C); try{ history.pushState(null,'','#'+n); }catch(e){} setChapter(n); window.scrollTo(0,0); });
-  window.addEventListener('popstate',function(){ var n=parseInt((location.hash||'#1').slice(1)); if(!isNaN(n)&&n!==C){ if(PGB.length&&PGB[PGB.length-1]===n) PGB.pop(); setChapter(n); } });
+  function stepIdx(card){ return (card&&STP.labs)? STP.labs.indexOf(card) : -1; }
+  function updateBack(){ var pb=$('pgBack'); pb.classList.toggle('hide',!PGB.length); if(!PGB.length) return; var t=PGB[PGB.length-1], lab=t.lab||'';
+    if(lab.length>14) lab=lab.slice(0,13)+'…'; pb.textContent='↩ '+t.pg+'쪽'+(lab?' 「'+lab+'」':'')+'으로 돌아가기'; pb.title=t.pg+'쪽'+(t.lab?' 「'+t.lab+'」':'')+' 카드로 돌아간다'; }
+  document.addEventListener('click',function(ev){ var a=ev.target.closest&&ev.target.closest('a.pgref'); if(!a) return; ev.preventDefault(); var n=+a.getAttribute('data-pg'), card=a.getAttribute('data-card');
+    if(n===C&&stepIdx(card)===STP.i) return;
+    PGB.push({pg:C,st:STP.i||0,lab:(STP.n&&STP.labs)? STP.labs[STP.i] : ''});
+    if(n!==C){ try{ history.pushState(null,'','#'+n); }catch(e){} setChapter(n); }
+    var k=stepIdx(card); if(k>=0) stepGo(k,true); updateBack(); var st=$('story'); if(st.getBoundingClientRect().top<0) st.scrollIntoView({block:'start'}); });
+  window.addEventListener('popstate',function(){ var n=parseInt((location.hash||'#1').slice(1)); if(isNaN(n)||n===C) return;
+    var t=(PGB.length&&PGB[PGB.length-1].pg===n)? PGB.pop() : null; setChapter(n); if(t) stepGo(t.st||0,true); updateBack(); });
   // ---------- 읽기 단계 : 설명이 긴 쪽은 400자 안팎으로 끊어 한 단계씩 보인다. 생각해보기 · 코드는 마지막 단계에 모은다
   var STP={n:0,i:0};
   function tlen(el){ return (el.textContent||'').replace(/\s+/g,' ').length; }
@@ -1060,7 +1071,7 @@
   function setChapter(k){ k=Math.max(1,Math.min(CH.length,k)); C=k; var c=CH[C-1];
     $('chap').textContent=C+' / '+CH.length; $('sTitle').textContent=c.t;
     $('sBody').innerHTML=linkTerms(linkPages(c.b.replace(/「([^」]+)」/g,function(m0,l){ var id=IB[l]; return id? '<button type="button" class="ib" data-for="'+id+'">'+l+'</button>' : m0; })));
-    if(PGB.length&&PGB[PGB.length-1]===C) PGB.pop(); var pb=$('pgBack'); pb.classList.toggle('hide',!PGB.length); if(PGB.length) pb.textContent='↩ '+PGB[PGB.length-1]+'쪽으로 돌아가기';
+    updateBack();
     var dots=$('dots'); dots.innerHTML=''; for(var i=0;i<CH.length;i++){ var d=document.createElement('button'); d.className='dot'+(i<C?' on':''); d.title=(i+1)+'쪽 : '+CH[i].t; d.setAttribute('aria-label',(i+1)+'쪽'); d.dataset.k=i+1; d.addEventListener('click',function(){ setChapter(+this.dataset.k); }); dots.appendChild(d); }
     $('prev').disabled=$('prev2').disabled=C===1; $('next').disabled=$('next2').disabled=C===CH.length;
     sel=DEF[C]? {L:DEF[C].L,i:DEF[C].i} : null; relu=true; merged=false;
@@ -1077,7 +1088,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.lt'),function(b){ var on=b.dataset.l===LANG; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); }); }
   document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('.lt'); if(!b) return; LANG=b.dataset.l; try{ localStorage.setItem('simLang',LANG); }catch(e){} applyLang(); });
   // ---------- 단추
-  $('pgBack').onclick=function(){ if(!PGB.length) return; var n=PGB.pop(); try{ history.pushState(null,'','#'+n); }catch(e){} setChapter(n); };
+  $('pgBack').onclick=function(){ if(!PGB.length) return; var t=PGB.pop(); if(t.pg!==C){ try{ history.pushState(null,'','#'+t.pg); }catch(e){} setChapter(t.pg); } stepGo(t.st||0,true); updateBack(); };
   $('prev').onclick=$('prev2').onclick=function(){ setChapter(C-1); }; $('next').onclick=$('next2').onclick=function(){ setChapter(C+1); };
   [0,1,2].forEach(function(i){ $('bImg'+i).onclick=function(){ img=i; X=IMGS[i].slice(); show(); };
     $('bOut'+i).onclick=function(){ sel={L:'o',i:i}; show(); }; $('bHid'+i).onclick=function(){ sel={L:'h',i:i}; show(); }; });
