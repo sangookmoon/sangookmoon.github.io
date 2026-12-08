@@ -571,7 +571,7 @@ dl.gl dd{margin:0 0 0 16px;max-width:70ch}
             <div class="swfld mono" id="swfld"></div>
           </div>
         <div id="quizbox" hidden>
-          <div class="qidrow"><label>학번 <input id="q-id" inputmode="numeric" maxlength="7" autocomplete="off" spellcheck="false" placeholder="7자리"></label><span class="qidn">리셋한 처음 자리에서 학번을 넣고 시작해 끝까지 하나도 틀리지 않으면 완료 코드가 나온다</span></div>
+          <div class="qidrow"><label>학번 <input id="q-id" inputmode="numeric" maxlength="7" autocomplete="off" spellcheck="false" placeholder="7자리"></label><span class="qidn">리셋한 처음 자리에서 학번을 넣고 시작해 끝까지 맞히면 완료 코드가 나온다. 틀리면 그 명령어에서 고쳐 다시 맞힌다 (틀린 횟수는 코드에 남는다)</span></div>
           <p class="qhead" id="q-head"></p>
           <div class="qgrid" id="q-grid"></div>
           <div class="row qbtns"><button id="q-go" class="primary">확인하고 실행 ▶▶</button><button id="q-undo">다시 쓰기</button><span class="mono qscore" id="q-score"></span></div>
@@ -673,7 +673,7 @@ dl.gl dd{margin:0 0 0 16px;max-width:70ch}
       <article class="panel mart" id="mart"></article>
     </div>
   </div>
-<footer class="foot">© 2026 문상국 (목원대학교 전기전자공학과) · <span class="nw">버전 1.25 (2026-12-01)</span> · <a href="https://sangookmoon.github.io/teaching/">수업 자료 목록</a>. FPGA 설계 수업 자료입니다. 수업과 개인 공부에는 자유롭게 쓸 수 있고, 고치거나 다른 곳에 다시 올리려면 먼저 허락을 받으세요.</footer>
+<footer class="foot">© 2026 문상국 (목원대학교 전기전자공학과) · <span class="nw">버전 1.26 (2026-12-08)</span> · <a href="https://sangookmoon.github.io/teaching/">수업 자료 목록</a>. FPGA 설계 수업 자료입니다. 수업과 개인 공부에는 자유롭게 쓸 수 있고, 고치거나 다른 곳에 다시 올리려면 먼저 허락을 받으세요.</footer>
 </div>
 
 <script>
@@ -1257,26 +1257,26 @@ function clock(){
   prev=s; s=CPU.edge(s,memArr(),run()); clocks++; hist.push({n:clocks,s:s}); render();
 }
 function instr(){ msg(''); if(atEnd()){ clock(); return; } for(let k=0;k<5;k++){ const g=CPU.comb(s,run()); clock(); if(g.Done||!run()) break; } }
-function reset(){ stopAuto(); s=CPU.reset(); prev=null; clocks=0; hist=[{n:0,s:s}]; msg(''); if(typeof qOk!=='undefined'){ qOk=0; qAll=0; qKey=''; qStart=true; qId=''; qIdLock(false); const r=$('q-res'); if(r) r.innerHTML=''; } if(typeof wqClear==='function') wqClear(); render(); }
+function reset(){ stopAuto(); s=CPU.reset(); prev=null; clocks=0; hist=[{n:0,s:s}]; msg(''); if(typeof qOk!=='undefined'){ qOk=0; qAll=0; qWr=0; qBegun=false; qMiss=false; qKey=''; qStart=true; qId=''; qIdLock(false); const r=$('q-res'); if(r) r.innerHTML=''; } if(typeof wqClear==='function') wqClear(); render(); }
 function back(){ if(hist.length<=1) return; stopAuto(); hist.pop(); s=hist[hist.length-1].s; prev=hist.length>1?hist[hist.length-2].s:null; clocks=hist[hist.length-1].n; msg(''); render(); }
 function stopAuto(){ if(timer){ clearInterval(timer); timer=null; } $('btn-auto').textContent='자동 실행'; }
 function toggleAuto(){ if(timer){ stopAuto(); return; } msg(''); $('btn-auto').textContent='멈춤 ⏸'; timer=setInterval(clock,+$('speed').value); }
 // ---------- 맞혀 보기 ----------
 const QF=[['R0',t=>t.r[0],8],['R1',t=>t.r[1],8],['R2',t=>t.r[2],8],['R3',t=>t.r[3],8],['PC',t=>t.pc,4],['A',t=>t.A,8],['G',t=>t.G,8],['Z',t=>t.Z,1],['N',t=>t.N,1]];
-const SIM_VER='1.25';   // 화면 버전 표시와 같은 번호
-let qKey='', qOk=0, qAll=0, qStart=false, qId='', qProg='', qAt='';
+const SIM_VER='1.26';   // 화면 버전 표시와 같은 번호
+let qKey='', qOk=0, qAll=0, qStart=false, qId='', qProg='', qAt='', qWr=0, qBegun=false, qMiss=false;   // qWr : 틀린 횟수(줄지 않음), qMiss : 지금 명령어에서 한 번이라도 틀렸나
 const QNAME={div:'나눗셈 13 ÷ 4',gcd:'최대공약수 gcd(12, 8)'};
 function qHash(str){ let h1=0xdeadbeef,h2=0x41c6ce57; for(let i=0;i<str.length;i++){ const ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
   h1=Math.imul(h1^(h1>>>16),2246822507); h1^=Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507); h2^=Math.imul(h1^(h1>>>13),3266489909);
   return 4294967296*(2097151&h2)+(h1>>>0); }
-function qCode(id,pg){ let n=qHash('mwfpga26|'+id+'|'+pg); const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c=''; for(let i=0;i<8;i++){ c+=A[n%32]; n=Math.floor(n/32); } return c.slice(0,4)+'-'+c.slice(4); }
+function qCode(id,pg,w){ w=w||0; let n=qHash('mwfpga26|'+id+'|'+pg+(w?'|'+w:'')); const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c=''; for(let i=0;i<8;i++){ c+=A[n%32]; n=Math.floor(n/32); } return c.slice(0,4)+'-'+c.slice(4)+(w?'-'+w:''); }   // 한 번도 틀리지 않으면 예전과 같은 코드, 틀렸으면 끝에 -틀린 횟수
 function qRomOk(pg){ const p=PROGS[pg]; if(!p) return false; for(let i=0;i<16;i++){ if(rom[i]!==(i<p.rom.length?p.rom[i]:p.fill)) return false; } return true; }
 function qIdLock(on){ const e=$('q-id'); if(e) e.disabled=on; }
 function qCert(){
   const why = !qAll ? '맞혀 본 명령어가 없다' : !qStart ? '리셋한 처음 자리에서 시작하지 않았다' : !qId ? '학번 7자리를 넣지 않고 시작했다' : !QNAME[qProg] ? '직접 입력한 프로그램에는 완료 코드가 없다'
-    : ($('prog').value!==qProg || !qRomOk(qProg)) ? '도중에 ROM 프로그램이 바뀌었다' : qOk!==qAll ? '틀린 명령어가 '+(qAll-qOk)+'개 있다' : '';
+    : ($('prog').value!==qProg || !qRomOk(qProg)) ? '도중에 ROM 프로그램이 바뀌었다' : '';
   if(why) return '<div class="qcert no">완료 코드 없음 : '+why+'. 리셋하고 처음부터 다시 맞혀 본다.</div>';
-  return '<div class="qcert"><b>✓ 완료</b> · '+QNAME[qProg]+' · 명령어 '+qAll+'개 모두 맞힘<br>학번 <b class="mono">'+qId+'</b> · 완료 코드 <span class="qcode">'+qCode(qId,qProg)+'</span><br><span class="mono">'+qAt+'</span> · 시뮬레이터 버전 '+SIM_VER+'</div>'; }
+  return '<div class="qcert"><b>✓ 완료</b> · '+QNAME[qProg]+' · 명령어 '+qAll+'개 · '+(qWr?'틀린 횟수 <b>'+qWr+'</b>':'한 번도 틀리지 않음')+'<br>학번 <b class="mono">'+qId+'</b> · 완료 코드 <span class="qcode">'+qCode(qId,qProg,qWr)+'</span><br><span class="mono">'+qAt+'</span> · 시뮬레이터 버전 '+SIM_VER+'</div>'; }
 function qOn(){ return $('quiz').checked; }
 function qFmt(v,b){ return b===1?String(v) : b===4?f4(v) : f8(v); }
 function qParse(str,b){
@@ -1297,12 +1297,13 @@ function qWhat(){ const a=s.T===0?s.pc:((s.pc-1)&15), code=s.T===0?rom[s.pc]:s.I
 function qSync(force){
   if(!qOn()) return; const key=hist.length+fmt;
   if(!force && key===qKey) return; qKey=key;
-  if(atEnd()){ $('q-head').innerHTML='<span class="qlab">끝</span><span class="qq">'+endText()+'. 프로그램이 끝났다. 리셋하면 처음부터 다시 맞혀 볼 수 있다.</span>'; $('q-grid').innerHTML=qCert(); $('q-go').disabled=true; $('q-score').textContent=qAll?'맞힌 명령어 '+qOk+' / '+qAll:''; return; }
+  if(atEnd()){ $('q-head').innerHTML='<span class="qlab">끝</span><span class="qq">'+endText()+'. 프로그램이 끝났다. 리셋하면 처음부터 다시 맞혀 볼 수 있다.</span>'; $('q-grid').innerHTML=qCert(); $('q-go').disabled=true; $('q-score').textContent=qScoreText(); return; }
   $('q-go').disabled=false;
   $('q-head').innerHTML=(run()?'<span class="qlab">'+(s.T===0?'다음 명령어':'현재 명령어')+'</span><span class="qins">'+qWhat()+'</span><span class="qq">이 명령어가 끝나면 값은? 바뀔 것 같은 칸만 고쳐 쓴다.</span>':'Run (SW[9]) 이 0 이면 명령어를 가져오지 않는다. Run 을 켠다.');
   $('q-grid').innerHTML=QF.map(([n,f,b])=>'<label class="qf">'+n+'<input data-q="'+n+'" class="'+(b===4?'w4':b===1?'w1':'')+'" value="'+qFmt(f(s),b)+'" autocomplete="off" spellcheck="false"></label>').join('');
-  $('q-score').textContent=qAll?'맞힌 명령어 '+qOk+' / '+qAll:'';
+  $('q-score').textContent=qScoreText();
 }
+function qScoreText(){ return (qAll||qWr)? '끝낸 명령어 '+qAll+' · 틀린 횟수 '+qWr : ''; }
 function qGo(){
   if(!run()){ qSync(true); return; }
   const what=qWhat(), want=qTarget(), wrong=[], bad=[], marks={};
@@ -1311,11 +1312,17 @@ function qGo(){
     if(v!==f(want)) wrong.push([n,inp.value,qFmt(f(want),b)]);
     if(v!==f(s) || f(want)!==f(s)) marks[n]={ok:v===f(want), typed:inp.value}; });
   if(bad.length){ $('q-res').innerHTML='<span class="ng">'+bad.join(', ')+'</span> 칸을 읽을 수 없다. '+(fmt==='bin'?'2진 8자리':fmt==='hex'?'16진 (예 0D)':'10진 (예 13, −2)')+' 로 쓴다. PC 는 늘 16진 (예 0x02). Z · N 은 0 또는 1.'; return; }
-  if(qAll===0){ qStart=qStart&&hist.length===1; const id=$('q-id').value.trim(); qId=/^\d{7}$/.test(id)?id:''; qProg=$('prog').value; qIdLock(true); }
-  qAll++; if(!wrong.length) qOk++;
+  if(!qBegun){ qBegun=true; qStart=qStart&&hist.length===1; const id=$('q-id').value.trim(); qId=/^\d{7}$/.test(id)?id:''; qProg=$('prog').value; qIdLock(true); }
+  if(wrong.length){   // 틀리면 넘어가지 않는다 : 정답은 보이지 않고 틀린 칸만 빨갛게, 고쳐서 다시 확인
+    qWr++; qMiss=true;
+    $('q-res').innerHTML=what+' : <span class="ng">틀린 칸 '+wrong.length+'개</span> ('+wrong.map(w=>w[0]).join(', ')+'). 빨간 칸을 고쳐 다시 「확인하고 실행」 을 누른다. 틀린 횟수 '+qWr+' 는 완료 코드에 남는다.';
+    QF.forEach(([n])=>{ const inp=document.querySelector('[data-q="'+n+'"]'); if(!inp) return; const bad=wrong.some(w=>w[0]===n); inp.classList.toggle('bad',bad);
+      if(bad) inp.addEventListener('input',()=>inp.classList.remove('bad'),{once:true}); });
+    $('q-score').textContent=qScoreText(); return; }
+  qAll++; if(!qMiss) qOk++; qMiss=false;
   stopAuto(); instr();
   if(atEnd()){ const d=new Date(), z=v=>String(v).padStart(2,'0'); qAt=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()); }
-  $('q-res').innerHTML=what+' : '+(wrong.length?'<span class="ng">틀린 칸</span> '+wrong.map(w=>w[0]+' ('+w[1]+' → 실제 <b class="mono">'+w[2]+'</b>)').join(', '):'<span class="ok">모두 맞혔다 ✓</span>')+'<br><span class="qscore">초록 = 맞힌 칸, 빨강 = 틀린 칸 (칸에는 실제 값, 아래에 쓴 값). 바뀌지 않았고 고치지도 않은 칸은 칠하지 않는다.</span>';
+  $('q-res').innerHTML=what+' : <span class="ok">모두 맞혔다 ✓</span><br><span class="qscore">초록 = 바뀐 칸 (맞힌 값). 바뀌지 않았고 고치지도 않은 칸은 칠하지 않는다.</span>';
   qSync(true);
   Object.entries(marks).forEach(([n,m])=>{ const inp=document.querySelector('[data-q="'+n+'"]'); if(!inp) return;
     inp.classList.add(m.ok?'good':'bad');
@@ -1324,7 +1331,7 @@ function qGo(){
 }
 function qToggle(){
   const on=qOn(); $('quizbox').hidden=!on; ['btn-clk','btn-ins','btn-auto'].forEach(id=>$(id).disabled=on||atEnd());
-  if(on){ stopAuto(); qOk=0; qAll=0; qStart=hist.length===1; qId=''; qIdLock(false); $('q-res').innerHTML=''; qSync(true); msg('맞혀 보기 : 클럭 · 명령어 하나 · 자동 실행 버튼은 잠긴다. 「◀ 뒤로」 와 리셋은 쓸 수 있다.'); } else msg('');
+  if(on){ stopAuto(); qOk=0; qAll=0; qWr=0; qBegun=false; qMiss=false; qStart=hist.length===1; qId=''; qIdLock(false); $('q-res').innerHTML=''; qSync(true); msg('맞혀 보기 : 클럭 · 명령어 하나 · 자동 실행 버튼은 잠긴다. 「◀ 뒤로」 와 리셋은 쓸 수 있다.'); } else msg('');
 }
 $('quiz').onchange=()=>keepPos($('quiz'),qToggle);
 const MDESC={rom:'ROM 에 든 프로그램을 0번지부터 실행한다 (아래 ROM 표).',sw:'ROM 대신 SW[7:0] 이 IR 로 들어간다. 단추를 눌러 비트를 세운다.',quiz:'명령어가 끝난 뒤의 값을 먼저 적고 「확인하고 실행」 으로 맞춰 본다.'};
