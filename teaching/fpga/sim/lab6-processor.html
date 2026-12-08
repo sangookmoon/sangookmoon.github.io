@@ -565,10 +565,10 @@ dl.gl dd{margin:0 0 0 16px;max-width:70ch}
           <div class="mtabs" role="tablist" aria-label="명령어를 어디서 가져오나">
             <button type="button" role="tab" data-m="rom" aria-selected="true">ROM 프로그램</button>
             <button type="button" role="tab" data-m="sw" aria-selected="false">스위치로 넣기</button>
-            <button type="button" role="tab" data-m="quiz" aria-selected="false">맞혀 보기</button>
+            <button type="button" role="tab" data-m="quiz" aria-selected="false">동작 이해하기</button>
           </div>
           <input type="checkbox" id="swmode" hidden><input type="checkbox" id="quiz" hidden>
-          <div class="qkind" id="qkind" role="group" aria-label="맞혀 보기 두 가지" hidden><button type="button" data-k="quiz" aria-pressed="true">⓵ 실행 결과 맞히기</button><button type="button" data-k="swq" aria-pressed="false">⓶ 기계어 맞히기 (스위치)</button></div>
+          <div class="qkind" id="qkind" role="group" aria-label="동작 이해하기 두 가지" hidden><button type="button" data-k="quiz" aria-pressed="true">⓵ 실행 결과 이해하기</button><button type="button" data-k="swq" aria-pressed="false">⓶ 기계어 이해하기 (스위치)</button></div>
           <p class="mdesc" id="mdesc"></p>
           <div class="swset" id="swwrap" hidden>
             <div class="swbits" id="swbits" role="group" aria-label="스위치 SW7 ~ SW0"></div>
@@ -801,7 +801,7 @@ function renderSw(){
   if(!box.children.length){ for(let b=7;b>=0;b--){ const e=document.createElement('button'); e.type='button'; e.className='swb'; e.dataset.b=b; e.innerHTML='<span class="bn">SW'+b+'</span><span class="bv">0</span>'; e.onclick=()=>{ sw^=(1<<b); render(); }; box.appendChild(e); } }
   const op=sw>>6, starts= op===3? [5,3] : [5,4,2];
   [...box.children].forEach(e=>{ const b=+e.dataset.b, v=(sw>>b)&1; e.querySelector('.bv').textContent=v; e.className='swb'+(v?' on':'')+(starts.includes(b)?' g':''); e.setAttribute('aria-pressed',v?'true':'false'); e.title='SW'+b+' = '+v+' (누르면 바뀐다)'; });
-  $('swval').textContent=bin8(sw)+' = 0x'+hex2(sw)+' (16진)'; $('swasm').textContent=swqOn?'':asm(sw); $('swfld').textContent=swqOn?'(맞혀 보기 중에는 스위치 값의 풀이를 숨긴다)':fields(sw);
+  $('swval').textContent=bin8(sw)+' = 0x'+hex2(sw)+' (16진)'; $('swasm').textContent=swqOn?'':asm(sw); $('swfld').textContent=swqOn?'(기계어 이해하기 중에는 스위치 값의 풀이를 숨긴다)':fields(sw);
   ['w-addr','t-addr'].forEach(id=>{ const e=$(id); if(e) e.style.display=swMode?'none':''; });
   const rp=document.querySelector('[aria-label="ROM 프로그램"]'); if(rp){ rp.classList.toggle('romoff',swMode); rp.classList.toggle('swqhide',swqOn); }
 }
@@ -1258,8 +1258,8 @@ function renderRomMini(){
 function wqGuard(){ const e=$('wq'); if(!e) return false; const lockQ=qOn(); let off=false;
   if(lockQ && e.checked){ e.checked=false; wqClear(); $('wqbar').hidden=true; off=true; }
   e.disabled=lockQ; $('wq-sw').classList.toggle('dis',lockQ);
-  $('wq-sw').title=lockQ?'명령어 「맞혀 보기」 를 쓰는 동안에는 잠긴다':'';
-  let o=$('wq-sw').querySelector('.wqoff'); if(lockQ&&!o){ o=document.createElement('span'); o.className='wqoff'; o.textContent='(명령어 맞혀 보기 중에는 잠김)'; $('wq-sw').appendChild(o); } else if(!lockQ&&o) o.remove();
+  $('wq-sw').title=lockQ?'「동작 이해하기」 를 쓰는 동안에는 잠긴다':'';
+  let o=$('wq-sw').querySelector('.wqoff'); if(lockQ&&!o){ o=document.createElement('span'); o.className='wqoff'; o.textContent='(동작 이해하기 중에는 잠김)'; $('wq-sw').appendChild(o); } else if(!lockQ&&o) o.remove();
   return off; }
 // ---------- 동작 ----------
 function msg(t){ $('msg').textContent=t||''; }
@@ -1345,7 +1345,7 @@ function qGo(){
 }
 function qToggle(){
   const on=qOn(); $('quizbox').hidden=!on; ['btn-clk','btn-ins','btn-auto'].forEach(id=>$(id).disabled=on||atEnd());
-  if(on){ stopAuto(); qOk=0; qAll=0; qWr=0; qBegun=false; qMiss=false; qStart=hist.length===1; qId=''; qIdLock(false); $('q-res').innerHTML=''; qSync(true); msg('맞혀 보기 : 클럭 · 명령어 하나 · 자동 실행 버튼은 잠긴다. 「◀ 뒤로」 와 리셋은 쓸 수 있다.'); } else msg('');
+  if(on){ stopAuto(); qOk=0; qAll=0; qWr=0; qBegun=false; qMiss=false; qStart=hist.length===1; qId=''; qIdLock(false); $('q-res').innerHTML=''; qSync(true); msg('실행 결과 이해하기 : 클럭 · 명령어 하나 · 자동 실행 버튼은 잠긴다. 「◀ 뒤로」 와 리셋은 쓸 수 있다.'); } else msg('');
 }
 $('quiz').onchange=()=>keepPos($('quiz'),qToggle);
 // ---------- 스위치 맞혀 보기 : 내가 ROM. 명령어를 기계어로 바꿔 스위치에 세운다 ----------
@@ -1389,7 +1389,7 @@ function setMode(m){
   if($('quiz').checked!==wantQ && !wantQ){ $('quiz').checked=false; qToggle(); }
   if($('swmode').checked!==wantSw){ $('swmode').checked=wantSw; $('swmode').onchange(); }
   if($('quiz').checked!==wantQ && wantQ){ $('quiz').disabled=false; $('quiz').checked=true; qToggle(); }
-  if(m==='swq'&&!swqOn){ swqOn=true; $('swqbox').hidden=false; reset(); msg('기계어 맞히기 : 클럭 · 명령어 하나 · 자동 실행 버튼은 잠긴다. 리셋은 쓸 수 있다.'); }
+  if(m==='swq'&&!swqOn){ swqOn=true; $('swqbox').hidden=false; reset(); msg('기계어 이해하기 : 클럭 · 명령어 하나 · 자동 실행 버튼은 잠긴다. 리셋은 쓸 수 있다.'); }
   const tm= m==='swq'? 'quiz' : m;
   document.querySelectorAll('.mtabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===tm?'true':'false'));
   $('qkind').hidden= tm!=='quiz'; document.querySelectorAll('#qkind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===m?'true':'false'));
@@ -1889,7 +1889,7 @@ ${formHTML('br')}
 <li>「◀ 뒤로」 로 돌아가면 그 클럭에 넣었던 값 (BusWires 고른 것 포함) 이 다시 채워진다. 고쳐서 다시 확인하면 채점해 보여 주지만, 점수에는 처음 맞힌 것만 세고 「다시 맞힌 클럭」 으로 따로 적는다.</li>
 <li>파형 칸 옆에는 CPU 그림 (위 데이터 경로를 줄인 것) 과 ROM 프로그램 목록이 있다. 빨간 길 · 점선 테두리가 실마리다. 목록의 ▶ 는 PC (다음에 가져올 명령어), ● 는 현재 IR 에 든 명령어다. 아래 ROM 칸과 같은 내용이라 ROM 을 고치면 함께 바뀐다. 휴대폰 폭에서는 둘 다 접혀 있으니 눌러서 편다.</li>
 <li>Tab : 다음 줄로. <b>Enter</b> 또는 「확인 ▶」 : 채점하고 그 클럭을 실제로 진행한다. 맞힌 값은 초록, 틀린 값은 빨강으로 칠하고 (칸에는 실제 값), 틀린 값은 쓴 값과 정답을 위에 적는다.</li></ol>
-<p>맞힌 클럭 수와 맞힌 값 수가 점수로 나온다. 맞혀 보는 동안 「클럭 한 번」 · 「명령어 하나」 · 자동 실행은 잠기고, 「현재 단계」 설명도 확인한 뒤에 보인다. 「◀ 뒤로」 와 리셋은 쓸 수 있다. 명령어 단위의 「맞혀 보기」 (완료 코드가 나오는 것) 와는 따로이고, 그쪽을 켜면 파형 맞혀 보기는 잠긴다.</p>
+<p>맞힌 클럭 수와 맞힌 값 수가 점수로 나온다. 맞혀 보는 동안 「클럭 한 번」 · 「명령어 하나」 · 자동 실행은 잠기고, 「현재 단계」 설명도 확인한 뒤에 보인다. 「◀ 뒤로」 와 리셋은 쓸 수 있다. 「동작 이해하기」 (완료 코드가 나오는 것) 와는 따로이고, 그쪽을 켜면 파형 맞혀 보기는 잠긴다.</p>
 <p><button class="try" data-wave="div">▶ 시뮬레이터에서 파형으로 보기</button> <span class="trynote">나눗셈 프로그램을 4번지 sub r0, r1 직전 (T0) 까지 실행해 두고 파형을 켠다. 파형 칸의 「클럭 한 번 ▶」 을 네 번 누르며 위 표와 맞춰 본다. 「다음 칸 맞혀 보기」 를 켜고 위 표를 가린 채 직접 채워 봐도 된다.</span></p>`},
 
 {id:'patterns',g:'예제와 연습',t:'자주 쓰는 꼴',k:'패턴 반복 조건 비교 곱셈 큰 수 0 만들기 멈추기 if while',html:`
