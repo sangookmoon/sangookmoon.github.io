@@ -161,6 +161,9 @@ th{color:var(--muted);font-weight:500;font-size:12.5px}
 .swfld{font-size:12.5px;color:var(--muted);margin-top:2px}
 .romoff{opacity:.45}
 .swqhide{display:none}
+.qkind{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.ctl .qkind button{border:1px solid var(--line);border-radius:999px;background:var(--panel);padding:5px 14px;font-size:14px;color:var(--muted)}
+.ctl .qkind button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:700;background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
 .romoff h2::after{content:" · 현재는 스위치 모드라 쓰지 않는다";font-weight:400}
 .sigbox{margin-top:12px;border-top:1px solid var(--soft);padding-top:10px}
 .sigbox .note{color:var(--muted);font-size:12.5px;margin:6px 0 0}
@@ -563,9 +566,9 @@ dl.gl dd{margin:0 0 0 16px;max-width:70ch}
             <button type="button" role="tab" data-m="rom" aria-selected="true">ROM 프로그램</button>
             <button type="button" role="tab" data-m="sw" aria-selected="false">스위치로 넣기</button>
             <button type="button" role="tab" data-m="quiz" aria-selected="false">맞혀 보기</button>
-            <button type="button" role="tab" data-m="swq" aria-selected="false">스위치 맞혀 보기</button>
           </div>
           <input type="checkbox" id="swmode" hidden><input type="checkbox" id="quiz" hidden>
+          <div class="qkind" id="qkind" role="group" aria-label="맞혀 보기 두 가지" hidden><button type="button" data-k="quiz" aria-pressed="true">⓵ 실행 결과 맞히기</button><button type="button" data-k="swq" aria-pressed="false">⓶ 기계어 맞히기 (스위치)</button></div>
           <p class="mdesc" id="mdesc"></p>
           <div class="swset" id="swwrap" hidden>
             <div class="swbits" id="swbits" role="group" aria-label="스위치 SW7 ~ SW0"></div>
@@ -1379,18 +1382,21 @@ function swqGo(){ if(!swqOn||swqDone) return; if(s.T!==0||!run()){ swqSync(); re
     $('swq-res').innerHTML='<span class="ok">맞았다 ✓</span> '+swqAsm(want)+' 는 자기 자신으로 가는 분기, 곧 프로그램의 끝이다.'+swqCert(); swqSync(); render(); return; }
   instr();
   $('swq-res').innerHTML='<span class="ok">맞았다 ✓</span> <span class="mono">'+bin8(want)+'</span> = <span class="asm">'+swqAsm(want)+'</span>. 실행한 결과를 위 레지스터에서 본다.'; swqSync(); }
-const MDESC={swq:'내가 ROM 이 된다. 명령어를 기계어로 바꿔 스위치에 세우고 「확인하고 넣기」 로 맞춰 본다. 보드의 Part1 과 같은 일이다.',rom:'ROM 에 든 프로그램을 0번지부터 실행한다 (아래 ROM 표).',sw:'ROM 대신 SW[7:0] 이 IR 로 들어간다. 단추를 눌러 비트를 세운다.',quiz:'명령어가 끝난 뒤의 값을 먼저 적고 「확인하고 실행」 으로 맞춰 본다.'};
+const MDESC={swq:'⓶ 내가 ROM 이 된다. 화면의 명령어를 기계어로 바꿔 스위치에 세우고 「확인하고 넣기」 로 맞춰 본다. 보드의 Part1 과 같은 일이다.',rom:'ROM 에 든 프로그램을 0번지부터 실행한다 (아래 ROM 표).',sw:'ROM 대신 SW[7:0] 이 IR 로 들어간다. 단추를 눌러 비트를 세운다.',quiz:'⓵ 명령어가 끝난 뒤의 값을 먼저 적고 「확인하고 실행」 으로 맞춰 본다.'};
 function setMode(m){
   const wantSw=m==='sw'||m==='swq', wantQ=m==='quiz';
   if(swqOn&&m!=='swq'){ swqOn=false; $('swqbox').hidden=true; }
   if($('quiz').checked!==wantQ && !wantQ){ $('quiz').checked=false; qToggle(); }
   if($('swmode').checked!==wantSw){ $('swmode').checked=wantSw; $('swmode').onchange(); }
   if($('quiz').checked!==wantQ && wantQ){ $('quiz').disabled=false; $('quiz').checked=true; qToggle(); }
-  if(m==='swq'&&!swqOn){ swqOn=true; $('swqbox').hidden=false; reset(); msg('스위치 맞혀 보기 : 클럭 · 명령어 하나 · 자동 실행 버튼은 잠긴다. 리셋은 쓸 수 있다.'); }
-  document.querySelectorAll('.mtabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m?'true':'false'));
+  if(m==='swq'&&!swqOn){ swqOn=true; $('swqbox').hidden=false; reset(); msg('기계어 맞히기 : 클럭 · 명령어 하나 · 자동 실행 버튼은 잠긴다. 리셋은 쓸 수 있다.'); }
+  const tm= m==='swq'? 'quiz' : m;
+  document.querySelectorAll('.mtabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===tm?'true':'false'));
+  $('qkind').hidden= tm!=='quiz'; document.querySelectorAll('#qkind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===m?'true':'false'));
   $('mdesc').textContent=MDESC[m];
 }
 document.querySelectorAll('.mtabs [role=tab]').forEach(b=>b.onclick=()=>keepPos(b,()=>setMode(b.dataset.m)));
+document.querySelectorAll('#qkind button').forEach(b=>b.onclick=()=>keepPos(b,()=>{ setMode(b.dataset.k); render(); }));
 setMode('rom');
 
 $('q-go').onclick=qGo;
