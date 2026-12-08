@@ -5,6 +5,8 @@
 //      미리보기 그림은 같은 폴더의 <파일이름>-og.png (1200×630) 를 쓴다. 없으면 그림 칸만 빠진다.
 // courseId 가 null 이면 전체(과목별 묶음), 있으면 그 과목만. lang 은 'ko'(기본) 또는 'en'.
 // 시뮬레이터 파일은 한 곳(/teaching/<과목>/sim/)에만 두고 한글·영문 페이지가 같이 가리킨다.
+// 실습 안내 쪽은 "group": "Lab 6 실습 안내" 와 "path": "/teaching/…/part1.html" 로 넣는다.
+//   과목 페이지에만 group 별로 sims.json 에 적은 순서대로 나온다(전체 목록에는 안 나온다). 그림은 "img" 가 있을 때만.
 function renderTeaching(courseId, lang) {
   lang = lang || 'ko';
   const en = lang === 'en';
@@ -17,23 +19,31 @@ function renderTeaching(courseId, lang) {
     const courses = d.courses.filter(c => !courseId || c.id === courseId);
     let html = '';
     for (const c of courses) {
-      const sims = d.sims.filter(s => s.course === c.id).sort((a, b) => (b.added || '').localeCompare(a.added || ''));
+      const sims = d.sims.filter(s => s.course === c.id && !s.group).sort((a, b) => (b.added || '').localeCompare(a.added || ''));
+      const labs = courseId ? d.sims.filter(s => s.course === c.id && s.group) : [];
       if (!courseId) {
         const title = en ? esc(c.en) : esc(c.name);
         html += '<h2><a href="' + coursePage(c.id) + '" style="color:inherit;text-decoration:none">' + title + '</a></h2><p class="note">' + esc(pick(c, 'desc')) + '</p>';
       }
       html += '<div class="sims">';
-      for (const s of sims) {
-        const href = '/teaching/' + c.id + '/sim/' + s.file;
-        const img = href.replace(/\.html$/, '-og.png');
+      const card = s => {
+        const href = s.path || '/teaching/' + c.id + '/sim/' + s.file;
+        const img = s.path ? (s.img || '') : href.replace(/\.html$/, '-og.png');
         const title = pick(s, 'title'), week = pick(s, 'week');
         const wk = (week && week !== title) ? esc(week) + T.ko : T.ko.replace(/^ · /, '');
-        html += '<a class="sim" href="' + href + '"><img src="' + img + '" alt="" loading="lazy" onerror="this.remove()">' +
+        return '<a class="sim" href="' + href + '">' + (img ? '<img src="' + img + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
           '<span><b>' + esc(title) + (s.status ? ' <i class="st">' + esc(pick(s, 'status')) + '</i>' : '') + '</b>' + (wk ? '<span class="wk">' + wk + '</span>' : '') +
           '<span class="ds">' + esc(pick(s, 'desc')) + '</span></span></a>';
-      }
+      };
+      for (const s of sims) html += card(s);
       if (!sims.length) html += '<p class="note">' + T.none + '</p>';
       html += '</div>';
+      const groups = [...new Set(labs.map(s => pick(s, 'group')))];
+      for (const g of groups) {
+        html += '<h2>' + esc(g) + '</h2><div class="sims">';
+        for (const s of labs.filter(x => pick(x, 'group') === g)) html += card(s);
+        html += '</div>';
+      }
     }
     box.innerHTML = html;
   });

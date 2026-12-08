@@ -63,6 +63,66 @@
    "title_en": "Simple Processor Simulator",
    "week_en": "Lab 6",
    "desc_en": "Follow an 8-bit processor (R0–R3, 16-word ROM, steps T0–T3) one clock at a time and watch the datapath and control signals. Includes an instruction manual."
+  },
+  {
+   "course": "fpga",
+   "path": "/teaching/fpga/2026-2/lab6/warm_alu.html",
+   "title": "내 계산기에 뺄셈과 Z·N 달기",
+   "week": "Lab 6 · Part0 ⓶",
+   "desc": "Lab 3 Part5 「두 숫자 계산기」에 뺄셈과 플래그 Z · N 을 답니다. 프로세서의 add · sub 와 Z · N 이 바로 이 회로입니다. alu_8bit.v 의 빈칸을 채워 완성합니다.",
+   "title_en": "Adding subtraction and Z·N flags to my calculator",
+   "week_en": "Lab 6 · Part 0-2",
+   "desc_en": "Add subtraction and the Z and N flags to the two-number calculator from Lab 3 Part 5; this is exactly the add/sub and Z, N logic of the processor.",
+   "group": "Lab 6 실습 안내",
+   "group_en": "Lab 6 lab guides"
+  },
+  {
+   "course": "fpga",
+   "path": "/teaching/fpga/2026-2/lab6/warm_fsm.html",
+   "title": "단계만 세는 제어 FSM",
+   "week": "Lab 6 · Part0 ⓷",
+   "desc": "프로세서 제어 FSM 에서 단계(T0~T3)가 넘어가는 부분만 만듭니다. Lab 5 신호등과 같은 세 블록(상태 레지스터 · 다음 상태 · 출력)입니다. fsm_next_logic.v 의 빈칸을 채웁니다.",
+   "title_en": "A control FSM that only counts steps",
+   "week_en": "Lab 6 · Part 0-3",
+   "desc_en": "Build only the step sequence (T0–T3) of the processor control FSM, with the same three blocks as the Lab 5 traffic light.",
+   "group": "Lab 6 실습 안내",
+   "group_en": "Lab 6 lab guides"
+  },
+  {
+   "course": "fpga",
+   "path": "/teaching/fpga/2026-2/lab6/part1.html",
+   "title": "스위치로 명령어 넣기",
+   "week": "Lab 6 · Part1",
+   "desc": "8비트 프로세서 proc.v 의 빈칸을 채워 보드에 올립니다. 명령어는 스위치 SW[7:0] 으로 한 개씩 넣고, KEY[1] 을 누를 때마다 한 단계(T0 → T3)씩 실행합니다.",
+   "title_en": "Entering instructions with switches",
+   "week_en": "Lab 6 · Part 1",
+   "desc_en": "Complete the 8-bit processor proc.v and run it on the board, entering one instruction at a time on SW[7:0] and stepping with KEY[1].",
+   "group": "Lab 6 실습 안내",
+   "group_en": "Lab 6 lab guides"
+  },
+  {
+   "course": "fpga",
+   "path": "/teaching/fpga/2026-2/lab6/part2.html",
+   "title": "ROM 의 프로그램 돌리기",
+   "week": "Lab 6 · Part2",
+   "desc": "Part1 에서 완성한 proc.v 에 ROM 을 붙여 나눗셈 13 ÷ 4 를 끝까지 실행합니다. 자동 모드(초당 4단계)와 버튼으로 한 단계씩 따라가는 모드로 돌립니다.",
+   "title_en": "Running a program from ROM",
+   "week_en": "Lab 6 · Part 2",
+   "desc_en": "Attach a ROM to the Part 1 processor and run 13 ÷ 4 to the end, automatically or one step per button press.",
+   "group": "Lab 6 실습 안내",
+   "group_en": "Lab 6 lab guides"
+  },
+  {
+   "course": "fpga",
+   "path": "/teaching/fpga/2026-2/lab6/part3.html",
+   "title": "같은 프로세서로 최대공약수 (심화)",
+   "week": "Lab 6 · Part3",
+   "desc": "프로세서와 보드 회로는 그대로 두고 ROM 의 프로그램만 바꿔 gcd(12, 8) 을 구합니다. Part1 에서 채운 분기 조건 가운데 beq 가 여기서 처음 쓰입니다.",
+   "title_en": "Greatest common divisor on the same processor (advanced)",
+   "week_en": "Lab 6 · Part 3",
+   "desc_en": "Keep the processor and board circuit, change only the ROM program, and compute gcd(12, 8); the first use of beq.",
+   "group": "Lab 6 실습 안내",
+   "group_en": "Lab 6 lab guides"
   }
  ]
 }
