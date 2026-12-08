@@ -1367,7 +1367,7 @@ function swqSync(){ if(!swqOn) return;
   $('swq-go').disabled=false;
   if(s.T!==0){ $('swq-head').innerHTML='<span class="qq">명령어를 실행하는 중이다.</span>'; return; }
   if(!run()){ $('swq-head').innerHTML='<span class="qq">Run (SW[9]) 이 0 이다. Run 을 켠다.</span>'; return; }
-  $('swq-head').innerHTML='<span class="qlab">PC '+f4(s.pc)+'</span><span class="qins"><span class="asm">'+swqAsm(swqWant())+'</span></span><span class="qq">이 명령어의 기계어 8비트를 스위치 SW7~SW0 에 세운다.</span>'; }
+  $('swq-head').innerHTML='<span class="qlab">PC '+f4(s.pc)+'</span><span class="qins"><span class="asm">'+swqAsm(swqWant())+'</span></span><span class="qq">이 명령어의 기계어 8비트를 스위치 SW7~SW0 에 세운다. 형식 : op(2) IMM(1) rX(2) rY/#D(3), 분기는 11 CC(2) 주소(4) → '+A('encoding','기계어 형식')+'</span>'; }
 function swqCert(){
   const why= !swqStart? '리셋한 처음 자리에서 시작하지 않았다' : !swqId? '학번 7자리를 넣지 않고 시작했다' : '';
   if(why) return '<div class="qcert no">완료 코드 없음 : '+why+'. 리셋하고 처음부터 다시 넣는다.</div>';
@@ -1378,7 +1378,7 @@ function swqGo(){ if(!swqOn||swqDone) return; if(s.T!==0||!run()){ swqSync(); re
   if(got!==want){ swqW++; const f=swqFieldsWrong(want,got);
     $('swq-res').innerHTML='<span class="ng">틀렸다</span> · 다른 필드 : '+f.join(', ')+'. 스위치를 고쳐 다시 「확인하고 넣기」. 틀린 횟수는 완료 코드에 남는다 (현재 '+swqW+'번).'; swqSync(); return; }
   swqN++;
-  if(swqIsEnd(want)){ swqDone=true; const d=new Date(), z=v=>String(v).padStart(2,'0'); swqAt=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());
+  if(swqIsEnd(want)){ instr(); swqDone=true; const d=new Date(), z=v=>String(v).padStart(2,'0'); swqAt=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());
     $('swq-res').innerHTML='<span class="ok">맞았다 ✓</span> '+swqAsm(want)+' 는 자기 자신으로 가는 분기, 곧 프로그램의 끝이다.'+swqCert(); swqSync(); render(); return; }
   instr();
   $('swq-res').innerHTML='<span class="ok">맞았다 ✓</span> <span class="mono">'+bin8(want)+'</span> = <span class="asm">'+swqAsm(want)+'</span>. 실행한 결과를 위 레지스터에서 본다.'; swqSync(); }
@@ -1402,6 +1402,7 @@ setMode('rom');
 
 $('q-go').onclick=qGo;
 $('swq-go').onclick=swqGo;
+$('swq-prog').onchange=()=>render();
 { const r1=render; render=function(){ r1(); swqSync(); }; }
 $('q-undo').onclick=()=>{ $('q-res').innerHTML=''; qSync(true); };
 { const r0=render; render=function(){ r0(); qSync(false); }; }
@@ -1791,7 +1792,7 @@ ${TRY('bmi','2 − 3 이 음수라 3번지를 건너뛴다. 끝나면 R1 = 0, R2
 
 {id:'encoding',g:'깊이 보기',t:'기계어 형식 : 8비트를 필드로 나누기',k:'기계어 형식 인코딩 16진 2진 op코드 opcode III IMM rX rY/#D CC 어셈블 바꾸기 변환',html:`
 <p class="lead">명령어 하나는 8비트다. 연산 명령어와 분기 명령어는 필드를 나누는 법이 다르다. 맨 앞 두 비트를 보면 어느 쪽인지 안다.</p>
-<p>시뮬레이터의 「명령을 스위치로 넣기」 를 켜면 이 8비트를 스위치 SW7 ~ SW0 으로 직접 세워 실행해 볼 수 있다. 스위치 아래에 16진 값 · 명령어 · 필드 풀이가 바로 나온다.</p>
+<p>시뮬레이터의 「스위치로 넣기」 탭에서는 이 8비트를 스위치 SW7 ~ SW0 으로 직접 세워 실행해 볼 수 있다. 스위치 아래에 16진 값 · 명령어 · 필드 풀이가 바로 나온다. 「동작 이해하기 → ⓶ 기계어 이해하기」 에서는 스스로 바꿔 보는 과제라 명령어 · 필드 풀이를 숨긴다.</p>
 <h2>연산 명령어 (mv · add · sub) : register transfer 계열 · add 계열</h2>
 ${formHTML('op')}
 <div class="scroll"><table class="tb"><thead><tr><th>필드</th><th>비트</th><th>값</th></tr></thead><tbody>
