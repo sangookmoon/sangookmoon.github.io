@@ -34,7 +34,7 @@ function renderTeaching(courseId, lang) {
         const img = s.path ? (s.img || '') : href.replace(/\.html$/, '-og.png');
         const title = pick(s, 'title'), week = pick(s, 'week');
         const wk = (week && week !== title) ? esc(week) + T.ko : T.ko.replace(/^ · /, '');
-        return '<a class="sim" href="' + href + '">' + (img ? '<img src="' + img + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
+        return '<a class="sim" href="' + href + '"' + (img ? '' : ' style="grid-template-columns:1fr;padding:12px 0"') + '>' + (img ? '<img src="' + img + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
           '<span><b>' + esc(title) + (s.status ? ' <i class="st">' + esc(pick(s, 'status')) + '</i>' : '') + '</b>' + (wk ? '<span class="wk">' + wk + '</span>' : '') +
           '<span class="ds">' + esc(pick(s, 'desc')) + '</span></span></a>';
       };
