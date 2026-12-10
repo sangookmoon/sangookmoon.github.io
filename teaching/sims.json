@@ -26,8 +26,6 @@
    "title_en": "Hidden Layer",
    "week_en": "Week 12",
    "desc_en": "From a single W·x + b layer through a hidden layer and ReLU to a first step toward CNNs, following digit recognition pixel by pixel.",
-   "status": "수정 중",
-   "status_en": "Being revised",
    "order": 2
   },
   {
